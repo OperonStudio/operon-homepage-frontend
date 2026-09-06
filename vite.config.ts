@@ -54,9 +54,27 @@ const LOCAL_ORIGINS = {
   codeblocks: "http://localhost:8084",
 };
 
+/**
+ * The delivery key for this console's project.
+ *
+ * Vercel holds the three consoles' keys in one shared variable group, under a
+ * name per console, because a single `VITE_OPERON_KEY` there would point all
+ * of them at the same project. Those names do not begin with `VITE_`, so Vite
+ * will not expose them to client code on their own — reading
+ * `import.meta.env.HOMEPAGE_VITE_OPERON_KEY` in the app would be undefined.
+ *
+ * Resolving it here and defining `VITE_OPERON_KEY` below keeps that detail in
+ * one place: the app goes on reading the name it always read, and a laptop
+ * with a plain `VITE_OPERON_KEY` in .env still works.
+ */
+function deliveryKey(env: Record<string, string>): string {
+  return (env.HOMEPAGE_VITE_OPERON_KEY ?? env.VITE_OPERON_KEY ?? "").trim();
+}
+
 const config = defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const origins = mode === "production" ? PRODUCTION_ORIGINS : LOCAL_ORIGINS;
+  const operonKey = deliveryKey(env);
 
   // Auth and the rest of the homepage API are served by operon-homepage-backend.
   const homepageBackend = backendOrigin(
@@ -75,6 +93,10 @@ const config = defineConfig(({ mode }) => {
   );
 
   return {
+    define: {
+      // A build-time constant, so a change needs a redeploy, not a restart.
+      "import.meta.env.VITE_OPERON_KEY": JSON.stringify(operonKey),
+    },
     resolve: {
       tsconfigPaths: true,
       dedupe: [
