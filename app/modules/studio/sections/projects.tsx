@@ -1,8 +1,8 @@
-import { Box, Button, Checkbox, Input } from "@operonstudio/ui";
+import { Box, Button, Checkbox, Chip, Input } from "@operonstudio/ui";
 import { useState } from "react";
 import { PRODUCTS, type Product } from "../platform/api";
 import { usePlatform } from "../platform/hooks";
-import { Chip, PageHead, Row, Table } from "../platform/parts";
+import { PageHead, Row, Table } from "../platform/parts";
 import * as classes from "../platform/style";
 
 const COLUMNS = "1.4fr 1.4fr auto";
@@ -93,8 +93,11 @@ export const StudioProjects = () => {
                   return (
                     <Chip
                       key={product.value}
+                      size="sm"
+                      color="secondary"
+                      variant={on ? "subtle" : "outline"}
+                      selected={on}
                       label={product.label}
-                      on={on}
                       title={`${on ? "Disable" : "Enable"} ${product.label}`}
                       onClick={() =>
                         platform.setProjectProducts(

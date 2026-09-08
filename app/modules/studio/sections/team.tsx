@@ -1,7 +1,7 @@
-import { Box, Button, Input, Select, toast } from "@operonstudio/ui";
+import { Box, Button, Chip, Input, Select, toast } from "@operonstudio/ui";
 import { useState } from "react";
 import { usePlatform } from "../platform/hooks";
-import { Chip, PageHead, Row, Table } from "../platform/parts";
+import { PageHead, Row, Table } from "../platform/parts";
 import * as classes from "../platform/style";
 
 const COLUMNS = "1.4fr 1.4fr 0.6fr auto";
@@ -96,7 +96,7 @@ export const StudioTeam = () => {
               {row.name}
               {row.pending && (
                 <span style={{ marginLeft: 8 }}>
-                  <Chip label="invited" />
+                  <Chip size="sm" color="secondary" variant="outline" label="invited" />
                 </span>
               )}
             </Box>

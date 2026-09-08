@@ -106,50 +106,10 @@ export const statsRowStyle = css({
   gap: "32px",
 });
 
-export const statCardStyle = css({
-  paddingRight: "24px",
-});
-
-export const statLabelStyle = css({
-  fontSize: "var(--operon-font-size-sm)",
-  fontWeight: 500,
-  color: "var(--operon-color-text-muted)",
-});
-
-export const statValueStyle = css({
-  fontSize: "var(--operon-font-size-3xl)",
-  fontWeight: 700,
-  lineHeight: 1.1,
-  letterSpacing: "-0.03em",
-  marginTop: "6px",
-  color: "var(--operon-color-text)",
-});
-
-/** The quieter tail of a figure, e.g. the cents on a currency value. */
-export const statSecondaryStyle = css({
-  color: "var(--operon-color-text-subtle)",
-  fontWeight: 500,
-});
-
 export const chipRowStyle = css({
   display: "flex",
   gap: "5px",
   flexWrap: "wrap",
-});
-
-export const chipStyle = css({
-  fontSize: "11px",
-  fontWeight: 550,
-  padding: "2px 8px",
-  borderRadius: "999px",
-  border: "1px solid var(--operon-color-border)",
-  color: "var(--operon-color-text-muted)",
-});
-
-export const chipOnStyle = css({
-  borderColor: "transparent",
-  background: "var(--operon-color-primary-ghost, rgba(99,102,241,0.12))",
-  color: "var(--operon-color-primary)",
 });
 
 export const secretStyle = css({

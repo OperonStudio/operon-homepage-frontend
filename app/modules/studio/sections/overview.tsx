@@ -1,6 +1,7 @@
 import {
   Avatar,
   Box,
+  Chip,
   DeltaPill,
   MetricHeadline,
   Panel,
@@ -69,15 +70,22 @@ export const StudioOverview = () => {
       <Box {...classes.headerRowStyle}>
         <Box {...classes.memberChipsStyle}>
           {platform.members.slice(0, 3).map((member) => (
-            <span key={member.id} {...classes.memberChipStyle}>
-              <Avatar size="sm" fallback={initialOf(member)} />
-              {member.name || member.email}
-            </span>
+            <Chip
+              key={member.id}
+              color="secondary"
+              variant="subtle"
+              className={classes.memberChipStyle.className}
+              startIcon={<Avatar size="sm" fallback={initialOf(member)} />}
+              label={member.name || member.email}
+            />
           ))}
           {platform.members.length > 3 && (
-            <span {...classes.memberChipStyle}>
-              +{platform.members.length - 3} more
-            </span>
+            <Chip
+              color="secondary"
+              variant="subtle"
+              className={classes.memberChipStyle.className}
+              label={`+${platform.members.length - 3} more`}
+            />
           )}
         </Box>
         <SegmentedControl

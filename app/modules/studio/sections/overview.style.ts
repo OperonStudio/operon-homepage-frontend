@@ -26,18 +26,13 @@ export const memberChipsStyle = css({
   minWidth: 0,
 });
 
-/** A person, named. White on the content surface, so no outline is needed. */
+/** Layered on Chip: a chip holding an avatar wants its left edge tightened. */
 export const memberChipStyle = css({
-  display: "inline-flex",
-  alignItems: "center",
-  gap: "8px",
-  padding: "5px 14px 5px 6px",
-  borderRadius: "var(--operon-radius-full)",
-  backgroundColor: "var(--operon-color-surface-sunken)",
-  fontSize: "var(--operon-font-size-sm)",
-  fontWeight: "500",
-  color: "var(--operon-color-text)",
-  whiteSpace: "nowrap",
+  "&&": {
+    height: "auto",
+    padding: "5px 14px 5px 6px",
+    fontSize: "var(--operon-font-size-sm)",
+  },
 });
 
 export const titleStyle = css({
