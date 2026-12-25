@@ -76,8 +76,9 @@ export function OpenGuide({
 }) {
   const { step, problem, failure, isCreating } = guide;
   const flow = guide.flows[draft.flow];
-  const { question, options, answers = {} } = step.data ?? {};
-  const line = useRef<HTMLParagraphElement>(null);
+  const { question, line, options, answers = {} } = step.data ?? {};
+  const said = problem || failure || (!draft.editing && step.data?.problem);
+  const lineRef = useRef<HTMLParagraphElement>(null);
   const at = step.data && `${question?.key ?? "summary"} ${draft.editing}`;
 
   // A pressed button leaves the focus behind it. Somebody typing keeps theirs.
@@ -86,7 +87,7 @@ export function OpenGuide({
     window.scrollTo(0, document.body.scrollHeight);
     if (document.activeElement === composer.current) return;
     const isTyped = question && !options;
-    (isTyped ? composer.current : line.current)?.focus();
+    (isTyped ? composer.current : lineRef.current)?.focus();
   }, [at, question, options, composer]);
 
   const cancel = (
@@ -116,12 +117,12 @@ export function OpenGuide({
         caption={question ? undefined : flow.note?.(answers)}
         onChange={isCreating ? undefined : guide.change}
       />
-      <p ref={line} tabIndex={-1} {...classes.lineStyle}>
+      <p ref={lineRef} tabIndex={-1} {...classes.lineStyle}>
         {!question
           ? "Is this right?"
           : options?.length === 0
             ? question.empty
-            : question.ask(answers)}
+            : line}
       </p>
       {question && options?.length !== 0 && (
         <p {...classes.hintStyle}>
@@ -130,9 +131,7 @@ export function OpenGuide({
             : "Type your answer below."}
         </p>
       )}
-      {(problem || failure) && (
-        <Alert variant="error">{problem || failure}</Alert>
-      )}
+      {said && <Alert variant="error">{said}</Alert>}
       <div {...classes.optionsStyle}>
         {question ? (
           options?.map((option) => (

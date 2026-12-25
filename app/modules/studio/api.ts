@@ -219,7 +219,14 @@ export const collectionsQuery = (scope: ProjectScope) =>
 /** A collection with what it holds in one environment. */
 export interface CollectionView {
   variants: { key: string }[] | null;
-  ruleEngine: { decisions: { priority: number }[] | null };
+  ruleEngine: {
+    decisions:
+      | {
+          priority: number;
+          conditions: { attribute: string; value: unknown }[] | null;
+        }[]
+      | null;
+  };
 }
 
 export const collectionQuery = (scope: ProjectScope, collectionId: string) =>

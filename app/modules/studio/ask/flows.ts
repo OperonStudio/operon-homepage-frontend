@@ -16,6 +16,7 @@ import { uses } from "../products";
 import { ROLES } from "../roles";
 import { projectPlaces } from "./places";
 import type { Reply } from "./reply";
+import { examplesOf, holdsCountry, readValue } from "./values";
 
 export type FlowKey = "project" | "invite" | "rule";
 
@@ -30,15 +31,24 @@ export interface Question {
   key: string;
   /** What the summary calls the answer. */
   label: string;
-  ask: (answers: Answers) => string;
+  ask: (answers: Answers, given: Answers) => string | Promise<string>;
   /** What there is to choose from. Without it the answer is typed. */
   options?: (answers: Answers) => Promise<Option[] | undefined>;
   /** Said when there is nothing to choose from. */
   empty?: string;
-  /** Answers for the person. It is not asked, but the summary can change it. */
-  preset?: (answers: Answers) => string;
-  /** Why a typed answer cannot be used. */
-  check?: (text: string, answers: Answers) => string | false;
+  /**
+   * Answers for the person. It is not asked, but the summary can change it.
+   * `given` also holds what was said about later questions.
+   */
+  preset?: (
+    answers: Answers,
+    given: Answers,
+  ) => string | undefined | Promise<string | undefined>;
+  /** What a typed answer means, or why it cannot be used. */
+  read?: (
+    text: string,
+    answers: Answers,
+  ) => Option | string | Promise<Option | string>;
   /** Answers that mean nothing once this one changes. */
   resets?: string[];
 }
@@ -58,7 +68,10 @@ export interface Step {
   answers: Answers;
   /** What to ask now. Absent when there is only the summary left. */
   question?: Question;
+  line?: string;
   options?: Option[];
+  /** Why what was said already does not answer it. */
+  problem?: string;
 }
 
 /** Walks the questions to the first one that still needs an answer. */
@@ -69,30 +82,32 @@ export async function nextStep(
 ): Promise<Step> {
   const answers: Answers = {};
   for (const question of questions) {
-    const { key, preset } = question;
+    const { key, preset, read } = question;
     const options = await question.options?.(answers);
-    const value = given[key]?.value ?? preset?.(answers);
+    const value = given[key]?.value ?? (await preset?.(answers, given));
     const answer = options
       ? options.find((option) => option.value === value)
-      : value && { value, label: value };
-    if (!answer || key === editing) return { answers, question, options };
+      : value && (read ? await read(value, answers) : { value, label: value });
+    const isRead = answer && typeof answer !== "string";
+    if (!isRead || key === editing) {
+      const line = await question.ask(answers, given);
+      const problem = typeof answer === "string" && answer ? answer : undefined;
+      return { answers, question, line, options, problem };
+    }
     answers[key] = answer;
   }
   return { answers };
 }
 
 /** A typed answer, or the reason it cannot be used. */
-export function readAnswer(
+export async function readAnswer(
   { answers, question, options }: Step,
   text: string,
-): Option | string {
+): Promise<Option | string> {
   const said = text.trim();
   if (!options) {
     return (
-      question?.check?.(said, answers) || {
-        value: said,
-        label: said,
-      }
+      (await question?.read?.(said, answers)) ?? { value: said, label: said }
     );
   }
   const low = said.toLowerCase();
@@ -134,10 +149,27 @@ export function flowsFor({
     environmentId: environment.value,
     projectId: project.value,
   });
-  const typeOf = (variable: string) =>
-    queryClient
-      .getQueryData(contextsQuery(workspaceId).queryKey)
-      ?.find(({ name }) => name === variable)?.type;
+  const variables = () => load(contextsQuery(workspaceId));
+  const variableOf = async ({
+    attribute,
+  }: Answers): Promise<{ name: string; type?: string }> =>
+    (await variables()).find(({ name }) => name === attribute.value) ?? {
+      name: attribute.value,
+    };
+  /** What the rules of the project already compare a variable with. */
+  const usedValues = async (answers: Answers) => {
+    const scope = scopeOf(answers);
+    const collections = await load(collectionsQuery(scope));
+    const views = await Promise.all(
+      collections.map(({ id }) => load(collectionQuery(scope, id))),
+    );
+    const used = views
+      .flatMap(({ ruleEngine }) => ruleEngine.decisions ?? [])
+      .flatMap(({ conditions }) => conditions ?? [])
+      .filter(({ attribute }) => attribute === answers.attribute.value)
+      .map(({ value }) => String(value));
+    return [...new Set(used)];
+  };
 
   return {
     project: {
@@ -191,9 +223,10 @@ export function flowsFor({
           key: "email",
           label: "Email",
           ask: () => "What is their email address?",
-          check: (text) =>
-            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) &&
-            `“${text}” is not an email address.`,
+          read: (text) =>
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)
+              ? { value: text, label: text }
+              : `“${text}” is not an email address. Type one, such as ana@example.com.`,
         },
         {
           key: "role",
@@ -262,13 +295,18 @@ export function flowsFor({
         {
           key: "attribute",
           label: "Based on",
-          ask: () =>
-            "Who should get it? Choose what to tell visitors apart by.",
+          ask: (_, { value, attribute }) =>
+            value && !attribute
+              ? `No variable here holds a country, so a rule cannot look for “${value.label}”. Choose something else to tell visitors apart by, or add country under Context in Compose first.`
+              : "Who should get it? Choose what to tell visitors apart by.",
           options: async () =>
-            (await load(contextsQuery(workspaceId))).map(({ name }) => ({
+            (await variables()).map(({ name }) => ({
               value: name,
               label: name,
             })),
+          // Where somebody is was said first, so it picks the variable.
+          preset: async (_, { value }) =>
+            value && (await variables()).find(holdsCountry)?.name,
           empty:
             "There is nothing to tell visitors apart by yet. Add a variable under Context in Compose first, such as country.",
           resets: ["value"],
@@ -276,18 +314,21 @@ export function flowsFor({
         {
           key: "value",
           label: "Has to be",
-          ask: ({ attribute }) => `What does ${attribute.label} have to be?`,
-          options: async ({ attribute }) =>
-            typeOf(attribute.value) === "boolean"
+          ask: async (answers) =>
+            `What does ${answers.attribute.label} have to be?${examplesOf(await usedValues(answers))}`,
+          options: async (answers) =>
+            (await variableOf(answers)).type === "boolean"
               ? [
                   { value: "true", label: "Yes" },
                   { value: "false", label: "No" },
                 ]
               : undefined,
-          check: (text, { attribute }) =>
-            typeOf(attribute.value) === "number" &&
-            Number.isNaN(Number(text)) &&
-            `“${text}” is not a number, and ${attribute.label} is one.`,
+          read: async (text, answers) =>
+            readValue(
+              text,
+              await variableOf(answers),
+              await usedValues(answers),
+            ),
         },
         {
           key: "variant",

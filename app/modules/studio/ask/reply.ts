@@ -1,6 +1,7 @@
 import { CONSOLE_URLS } from "#/common/products";
 import type { Role } from "../api";
 import type { Answers, FlowKey } from "./flows";
+import { placeIn } from "./values";
 
 export interface Place {
   kind: "page" | "project" | "collection" | "event";
@@ -108,7 +109,7 @@ function answersIn(text: string, flow: FlowKey): Answers {
       ? { email: text.match(/[^\s@<]+@[^\s@]+\.[^\s@>,;]*[^\s@>,;.!?]/)?.[0] }
       : flow === "project"
         ? { name: text.match(/\b(?:called|named) ["“']?(.+?)["”'.!]*$/i)?.[1] }
-        : {};
+        : { value: placeIn(text) };
   return Object.fromEntries(
     Object.entries(said).flatMap(([key, value]) =>
       value ? [[key, { value, label: value }]] : [],

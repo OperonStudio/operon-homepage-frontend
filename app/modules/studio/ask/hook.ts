@@ -142,7 +142,7 @@ export function useAsk() {
   };
 
   /** What is typed while something is being asked is the answer to it. */
-  const typeAnswer = (text: string) => {
+  const typeAnswer = async (text: string) => {
     if (create.isPending) return;
     if (/^cancel$/i.test(text)) return cancel();
     if (!ready) {
@@ -155,7 +155,9 @@ export function useAsk() {
     if (ready.options?.length === 0) {
       return setProblem("Change an earlier answer, or cancel.");
     }
-    const read = readAnswer(ready, text);
+    const read = await readAnswer(ready, text).catch(
+      () => "Your answer could not be checked. Try again.",
+    );
     if (typeof read === "string") setProblem(read);
     else answer(read);
   };
@@ -214,7 +216,17 @@ export function useAsk() {
       step,
       problem,
       answer,
-      change: (editing: string) => changeDraft({ editing }),
+      change: (editing: string) =>
+        changeDraft({
+          editing,
+          // As they were read, such as Spain (ES) for "spain".
+          answers: Object.fromEntries(
+            Object.entries(draft?.answers ?? {}).map(([key, said]) => [
+              key,
+              ready?.answers[key] ?? said,
+            ]),
+          ),
+        }),
       keep: () => changeDraft({ editing: undefined }),
       cancel,
       confirm,
