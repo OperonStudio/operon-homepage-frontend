@@ -33,23 +33,50 @@ export const monoStyle = css({
   fontSize: "var(--operon-font-size-sm)",
 });
 
-export const tilesStyle = css({
+export const productsStyle = css({
   display: "grid",
-  gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-  gap: "12px",
-  "@media (max-width: 860px)": {
-    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-  },
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))",
+  gap: "16px",
 });
 
-export const panelsStyle = css({
+/** The whole card is the link. */
+export const productStyle = css({
   display: "grid",
-  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-  alignItems: "start",
-  gap: "16px",
-  "@media (max-width: 860px)": {
-    gridTemplateColumns: "minmax(0, 1fr)",
-  },
+  borderRadius: "var(--operon-radius-lg)",
+  color: "inherit",
+  textDecoration: "none",
+});
+
+export const productBodyStyle = css({
+  display: "flex",
+  flexDirection: "column",
+  gap: "6px",
+});
+
+export const productNameStyle = css({
+  display: "flex",
+  alignItems: "center",
+  gap: "10px",
+  margin: 0,
+  fontSize: "var(--operon-font-size-lg)",
+  fontWeight: 600,
+  letterSpacing: "-0.02em",
+});
+
+export const lineStyle = css({ margin: 0 });
+
+/**
+ * Sticks to the bottom and still takes up room, so the end of the page is
+ * never behind it, however tall it grows.
+ */
+export const dockStyle = css({
+  position: "sticky",
+  bottom: 0,
+  zIndex: "var(--operon-z-docked)",
+  marginTop: "auto",
+  padding: "8px 16px max(16px, env(safe-area-inset-bottom))",
+  backgroundColor: "var(--operon-color-background)",
+  "& > *": { maxWidth: "720px", margin: "0 auto" },
 });
 
 export const linkStyle = css({

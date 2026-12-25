@@ -11,19 +11,22 @@ import {
   PromptModal,
 } from "@operonstudio/ui";
 import { Link, useLocation } from "@tanstack/react-router";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { CONSOLE_URLS } from "#/common/products";
 import { useCreateWorkspace, useScope, useScopeLevels } from "./scope";
+import { dockStyle } from "./style";
 
 interface PageProps extends Pick<AppShellProps, "actions" | "children"> {
   /** What the sidebar calls this screen. */
   title: string;
   /** One line under the title, on what this screen is for. */
   intro?: string;
+  /** Stays at the bottom of the screen, under the content. */
+  dock?: ReactNode;
 }
 
 /** One Studio screen inside the shell every Operon console shares. */
-export const Page = ({ title, intro, actions, children }: PageProps) => {
+export const Page = ({ title, intro, actions, dock, children }: PageProps) => {
   const { pathname } = useLocation();
   const { user, logout } = useAuth();
   const { workspaces } = useScope();
@@ -68,6 +71,11 @@ export const Page = ({ title, intro, actions, children }: PageProps) => {
           <FirstWorkspace />
         )}
       </PageBody>
+      {hasWorkspace && dock && (
+        <div data-dock {...dockStyle}>
+          <div>{dock}</div>
+        </div>
+      )}
     </AppShell>
   );
 };

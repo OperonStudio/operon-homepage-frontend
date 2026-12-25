@@ -51,18 +51,6 @@ export const StudioTeam = () => {
     queryClient.invalidateQueries({
       queryKey: platformKeys.invitations(workspaceId),
     });
-  const invite = useMutation({
-    ...inviteMemberMutation(workspaceId),
-    onSuccess: (invitation) => {
-      refresh();
-      setIsInviting(false);
-      toast.success(`Invitation sent to ${invitation.email}`);
-    },
-    onError: (err: ApiError) =>
-      toast.error(
-        err.body?.message ?? "The invitation was not sent. Try again.",
-      ),
-  });
   const revoke = useMutation({
     ...revokeInvitationMutation(workspaceId),
     onSuccess: refresh,
@@ -175,13 +163,7 @@ export const StudioTeam = () => {
         </section>
       )}
 
-      {isInviting && (
-        <InviteForm
-          isSending={invite.isPending}
-          onClose={() => setIsInviting(false)}
-          onSend={(invitation) => invite.mutate(invitation)}
-        />
-      )}
+      {isInviting && <InviteForm onClose={() => setIsInviting(false)} />}
       <ConfirmModal
         isOpen={revoking !== null}
         onClose={() => setRevoking(null)}
@@ -195,21 +177,30 @@ export const StudioTeam = () => {
   );
 };
 
-function InviteForm({
-  isSending,
-  onClose,
-  onSend,
-}: {
-  isSending: boolean;
-  onClose: () => void;
-  onSend: (invitation: { email: string; role: string }) => void;
-}) {
+/** The dialog that invites someone to the current workspace. */
+export function InviteForm({ onClose }: { onClose: () => void }) {
+  const { workspaceId } = useScope();
+  const queryClient = useQueryClient();
+  const invite = useMutation({
+    ...inviteMemberMutation(workspaceId),
+    onSuccess: (invitation) => {
+      queryClient.invalidateQueries({
+        queryKey: platformKeys.invitations(workspaceId),
+      });
+      onClose();
+      toast.success(`Invitation sent to ${invitation.email}`);
+    },
+    onError: (err: ApiError) =>
+      toast.error(
+        err.body?.message ?? "The invitation was not sent. Try again.",
+      ),
+  });
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("editor");
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    onSend({ email: email.trim(), role });
+    invite.mutate({ email: email.trim(), role });
   };
 
   return (
@@ -227,7 +218,7 @@ function InviteForm({
             type="submit"
             form="invite-form"
             disabled={!email.trim()}
-            loading={isSending}
+            loading={invite.isPending}
           >
             Send invitation
           </Button>

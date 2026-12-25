@@ -12,6 +12,12 @@ import { apiClient } from "#/lib";
  */
 const P = "/api";
 
+interface ProjectScope {
+  workspaceId: string;
+  environmentId: string;
+  projectId: string;
+}
+
 export const PlatformEndpoints = {
   WORKSPACES: `${P}/workspaces`,
   WORKSPACE: (workspaceId: string) => `${P}/workspaces/${workspaceId}`,
@@ -33,6 +39,11 @@ export const PlatformEndpoints = {
     `${P}/workspaces/${workspaceId}/invitations`,
   INVITATION: (workspaceId: string, invitationId: string) =>
     `${P}/workspaces/${workspaceId}/invitations/${invitationId}`,
+  // The products' own records, read only to search them.
+  COLLECTIONS: ({ workspaceId, environmentId, projectId }: ProjectScope) =>
+    `/compose/api/workspaces/${workspaceId}/environments/${environmentId}/projects/${projectId}/collections`,
+  TRACKERS: ({ workspaceId, environmentId, projectId }: ProjectScope) =>
+    `/analytics/api/workspaces/${workspaceId}/trackers?projectId=${projectId}&environmentId=${environmentId}`,
 } as const;
 
 export const platformKeys = {
@@ -47,6 +58,8 @@ export const platformKeys = {
     ["platform", workspaceId, "api-keys", environmentId] as const,
   invitations: (workspaceId: string) =>
     ["platform", workspaceId, "invitations"] as const,
+  collections: (scope: ProjectScope) => ["compose", "collections", scope],
+  trackers: (scope: ProjectScope) => ["analytics", "trackers", scope],
 } as const;
 
 // ── Shapes ──────────────────────────────────────────────────────────────────
@@ -62,12 +75,6 @@ export interface Environment {
   id: string;
   name: string;
 }
-
-/** What a project can be set up for. The API may name others. */
-export const PRODUCTS = [
-  { value: "compose", label: "Compose", description: "Content and rules" },
-  { value: "analytics", label: "Analytics", description: "Events" },
-];
 
 export interface Project {
   id: string;
@@ -184,6 +191,26 @@ export const invitationsQuery = (workspaceId: string) =>
     select: (invitations) =>
       invitations.filter(({ status }) => !status || status === "pending"),
     enabled: Boolean(workspaceId),
+  });
+
+export const collectionsQuery = (scope: ProjectScope) =>
+  queryOptions({
+    queryKey: platformKeys.collections(scope),
+    queryFn: async () =>
+      await apiClient.get<{ id: string; name: string }[]>(
+        PlatformEndpoints.COLLECTIONS(scope),
+      ),
+    staleTime: 30_000,
+  });
+
+export const trackersQuery = (scope: ProjectScope) =>
+  queryOptions({
+    queryKey: platformKeys.trackers(scope),
+    queryFn: async () =>
+      await apiClient.get<{ id: string; eventName: string }[]>(
+        PlatformEndpoints.TRACKERS(scope),
+      ),
+    staleTime: 30_000,
   });
 
 // ── Writes ──────────────────────────────────────────────────────────────────

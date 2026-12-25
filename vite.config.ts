@@ -91,6 +91,13 @@ const config = defineConfig(({ mode }) => {
     "VITE_OPERON_COMPOSE_BACKEND_URL",
   );
 
+  const analyticsBackend = backendOrigin(
+    env,
+    origins.analytics,
+    "OPERON_ANALYTICS_BACKEND_URL",
+    "VITE_OPERON_ANALYTICS_BACKEND_URL",
+  );
+
   return {
     define: {
       // A build-time constant, so a change needs a redeploy, not a restart.
@@ -134,6 +141,13 @@ const config = defineConfig(({ mode }) => {
           },
           "/api/**": {
             proxy: `${homepageBackend}/api/**`,
+          },
+          // Studio searches what the products hold.
+          "/compose/api/**": {
+            proxy: `${composeBackend}/api/**`,
+          },
+          "/analytics/api/**": {
+            proxy: `${analyticsBackend}/api/**`,
           },
         },
       }),

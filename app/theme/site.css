@@ -36,3 +36,8 @@
     transition: none !important;
   }
 }
+
+/* Moving the focus scrolls a control clear of the bars that stay on screen. */
+html:has([data-dock]) {
+  scroll-padding: calc(var(--operon-topbar-height) + 8px) 0 100px;
+}

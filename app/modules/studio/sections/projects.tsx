@@ -22,13 +22,13 @@ import { type FormEvent, useState } from "react";
 import {
   createProjectMutation,
   deleteProjectMutation,
-  PRODUCTS,
   type Project,
   platformKeys,
   projectsQuery,
   updateProjectProductsMutation,
 } from "../api";
 import { Page } from "../page";
+import { PRODUCTS } from "../products";
 import { useCan, useScope } from "../scope";
 import * as classes from "../style";
 
@@ -44,16 +44,6 @@ export const StudioProjects = () => {
     queryClient.invalidateQueries({
       queryKey: platformKeys.projects(workspaceId),
     });
-  const create = useMutation({
-    ...createProjectMutation(workspaceId),
-    onSuccess: (project) => {
-      refresh();
-      setIsCreating(false);
-      toast.success(`Project "${project.name}" created`);
-    },
-    onError: (err) =>
-      toast.error(errorText(err, "The project was not created. Try again.")),
-  });
   const update = useMutation({
     ...updateProjectProductsMutation(workspaceId),
     onSuccess: refresh,
@@ -159,13 +149,7 @@ export const StudioProjects = () => {
           ]}
         />
       )}
-      {isCreating && (
-        <ProjectForm
-          isSaving={create.isPending}
-          onClose={() => setIsCreating(false)}
-          onSave={(project) => create.mutate(project)}
-        />
-      )}
+      {isCreating && <ProjectForm onClose={() => setIsCreating(false)} />}
       <ConfirmModal
         isOpen={deleting !== null}
         onClose={() => setDeleting(null)}
@@ -224,22 +208,29 @@ function ProductChips({
   );
 }
 
-function ProjectForm({
-  isSaving,
-  onClose,
-  onSave,
-}: {
-  isSaving: boolean;
-  onClose: () => void;
-  onSave: (project: { name: string; products: string[] }) => void;
-}) {
+/** The dialog that creates a project in the current workspace. */
+export function ProjectForm({ onClose }: { onClose: () => void }) {
+  const { workspaceId } = useScope();
+  const queryClient = useQueryClient();
+  const create = useMutation({
+    ...createProjectMutation(workspaceId),
+    onSuccess: (project) => {
+      queryClient.invalidateQueries({
+        queryKey: platformKeys.projects(workspaceId),
+      });
+      onClose();
+      toast.success(`Project "${project.name}" created`);
+    },
+    onError: (err) =>
+      toast.error(errorText(err, "The project was not created. Try again.")),
+  });
   const [name, setName] = useState("");
   const [products, setProducts] = useState(PRODUCTS.map((p) => p.value));
   const isValid = name.trim() !== "" && products.length > 0;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (isValid) onSave({ name: name.trim(), products });
+    if (isValid) create.mutate({ name: name.trim(), products });
   };
 
   return (
@@ -257,7 +248,7 @@ function ProjectForm({
             type="submit"
             form="project-form"
             disabled={!isValid}
-            loading={isSaving}
+            loading={create.isPending}
           >
             Create project
           </Button>
