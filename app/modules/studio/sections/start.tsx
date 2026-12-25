@@ -140,7 +140,9 @@ function Made({ project, onDone }: { project: Project; onDone: () => void }) {
     },
     ...(environments.data ?? []).map(({ name }) => ({
       name,
-      about: ABOUT[name.toLowerCase()] ?? "An environment, with its own copy of the content.",
+      about:
+        ABOUT[name.toLowerCase()] ??
+        "An environment, with its own copy of the content.",
     })),
     ...products.map(({ label, about }) => ({ name: label, about })),
   ];
