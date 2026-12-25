@@ -31,7 +31,74 @@ export const questionStyle = css({
 
 export const textStyle = css({ margin: 0, overflowWrap: "anywhere" });
 
+/** What is asked now. It takes the focus once the last button is gone. */
+export const lineStyle = css({
+  margin: 0,
+  fontWeight: 500,
+  outline: "none",
+  overflowWrap: "anywhere",
+});
+
+export const hintStyle = css({
+  margin: "-8px 0 0",
+  fontSize: "var(--operon-font-size-sm)",
+  color: "var(--operon-color-text-muted)",
+});
+
+export const optionsStyle = css({
+  display: "flex",
+  flexWrap: "wrap",
+  gap: "8px",
+  // A long name breaks instead of running off a phone.
+  "& > button": {
+    maxWidth: "100%",
+    height: "auto",
+    minHeight: "36px",
+    paddingTop: "6px",
+    paddingBottom: "6px",
+    whiteSpace: "normal",
+    overflowWrap: "anywhere",
+    textAlign: "left",
+  },
+});
+
+export const answerStyle = css({
+  display: "block",
+  // Leaves room for the label on a phone.
+  maxWidth: "42vw",
+  whiteSpace: "normal",
+  overflowWrap: "anywhere",
+  textAlign: "right",
+});
+
+/** A name with a quiet line under it. */
 export const placeStyle = css({
-  textDecoration: "none",
-  "&:hover": { textDecoration: "underline" },
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "flex-start",
+  minWidth: 0,
+  whiteSpace: "normal",
+  overflowWrap: "anywhere",
+  "& > span:last-child": { fontSize: "var(--operon-font-size-sm)" },
+});
+
+export const placeLinksStyle = css({
+  display: "flex",
+  flexWrap: "wrap",
+  justifyContent: "flex-end",
+  gap: "4px 14px",
+});
+
+export const chatStyle = css({
+  "&&": {
+    justifyContent: "flex-start",
+    maxWidth: "100%",
+    minWidth: 0,
+    color: "var(--operon-color-text)",
+  },
+});
+
+export const chatTitleStyle = css({
+  overflow: "hidden",
+  textOverflow: "ellipsis",
 });

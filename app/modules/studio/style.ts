@@ -20,6 +20,11 @@ export const inlineStyle = css({
   gap: "8px",
 });
 
+export const pinnedLinkStyle = css({
+  display: "inline-flex",
+  alignItems: "center",
+});
+
 export const formStyle = css({
   display: "flex",
   flexDirection: "column",
@@ -58,6 +63,7 @@ export const productNameStyle = css({
   alignItems: "center",
   gap: "10px",
   margin: 0,
+  "& svg": { width: "20px", height: "20px" },
   fontSize: "var(--operon-font-size-lg)",
   fontWeight: 600,
   letterSpacing: "-0.02em",

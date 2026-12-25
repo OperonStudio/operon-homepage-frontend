@@ -8,46 +8,44 @@ import {
   LoadingRows,
   Panel,
   PanelRow,
-  writeScope,
+  PRODUCTS,
 } from "@operonstudio/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useRef } from "react";
+import { CONSOLE_URLS } from "#/common/products";
 import { type Project, projectsQuery } from "../api";
 import { Conversation } from "../ask";
+import { History } from "../ask/history";
 import { useAsk } from "../ask/hook";
 import { Page } from "../page";
-import { PRODUCTS, uses } from "../products";
+import { uses } from "../products";
+import { ProjectLinks } from "../project-links";
 import { useCan, useScope } from "../scope";
 import * as classes from "../style";
-import { ProjectForm } from "./projects";
-import { InviteForm } from "./team";
 
 const SHOWN = 5;
 
-/** The products, the projects in them, and a box to find or start something. */
+/** The products, their projects, past chats, and a box to start a new one. */
 export const StudioOverview = () => {
   const { workspaceId } = useScope();
   const canCreate = useCan()("editor");
   const projects = useQuery(projectsQuery(workspaceId));
-  const { turns, send, clear, opened, close } = useAsk();
+  const ask = useAsk();
+  const { turns, searching, isAsking } = ask;
+  const isChatting = turns.length > 0 || searching !== undefined;
   const composer = useRef<HTMLTextAreaElement>(null);
-
-  const closeForm = () => {
-    close();
-    composer.current?.focus();
-  };
 
   return (
     <Page
       title="Overview"
       actions={
-        turns.length > 0 && (
+        isChatting && (
           <Button
             size="sm"
             variant="outline"
             onClick={() => {
-              clear();
+              ask.open();
               composer.current?.focus();
             }}
           >
@@ -59,15 +57,17 @@ export const StudioOverview = () => {
         <Composer
           ref={composer}
           label={
-            canCreate
-              ? "Find something or start a project"
-              : "Find a project, event or page"
+            isAsking
+              ? "Type your answer"
+              : canCreate
+                ? "Find or create something"
+                : "Find a project, event or page"
           }
-          onSend={send}
+          onSend={ask.send}
         />
       }
     >
-      {turns.length === 0 && (
+      {!isChatting && (
         <>
           <section {...classes.sectionStyle}>
             <h2 {...classes.headingStyle}>Your products</h2>
@@ -75,13 +75,13 @@ export const StudioOverview = () => {
               {PRODUCTS.map((product) => (
                 <a
                   key={product.value}
-                  href={product.href}
+                  href={`${CONSOLE_URLS[product.value]}${product.pages[0].path}`}
                   {...classes.productStyle}
                 >
                   <Card interactive shadow="sm" padding="md">
                     <div {...classes.productBodyStyle}>
                       <h3 {...classes.productNameStyle}>
-                        <product.Icon size={20} />
+                        {product.icon}
                         {product.label}
                       </h3>
                       <p {...classes.lineStyle}>{product.about}</p>
@@ -106,11 +106,23 @@ export const StudioOverview = () => {
           ) : (
             <Projects projects={projects.data} canCreate={canCreate} />
           )}
+          <History
+            chats={ask.chats}
+            onOpen={ask.open}
+            onRename={ask.rename}
+            onDelete={ask.remove}
+          />
         </>
       )}
-      <Conversation turns={turns} />
-      {opened === "project" && <ProjectForm onClose={closeForm} />}
-      {opened === "invite" && <InviteForm onClose={closeForm} />}
+      {isChatting && (
+        <Conversation
+          turns={turns}
+          searching={searching}
+          guide={ask.guide}
+          isAsking={isAsking}
+          composer={composer}
+        />
+      )}
     </Page>
   );
 };
@@ -157,23 +169,7 @@ function Projects({
         <PanelRow
           key={project.id}
           label={names[project.id]}
-          value={
-            <span {...classes.inlineStyle}>
-              {PRODUCTS.filter(({ value }) => uses(project, value)).map(
-                (product) => (
-                  <a
-                    key={product.value}
-                    href={product.project.href(project.id)}
-                    onClick={() => writeScope("project", project.id)}
-                    aria-label={`${product.project.label} of ${project.name}`}
-                    {...classes.linkStyle}
-                  >
-                    {product.project.label}
-                  </a>
-                ),
-              )}
-            </span>
-          }
+          value={<ProjectLinks project={project} />}
         />
       ))}
     </Panel>

@@ -1,30 +1,58 @@
 import { Button, Panel, PanelRow, writeScope } from "@operonstudio/ui";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { linkStyle } from "../style";
-import type { Turn } from "./hook";
+import { type RefObject, useEffect, useState } from "react";
+import { linkStyle, mutedStyle } from "../style";
+import type { Turn } from "./chats";
+import { ClosedGuide, OpenGuide } from "./guide";
+import type { Guide } from "./hook";
 import type { Place, Reply } from "./reply";
 import * as classes from "./style";
 
-/** The questions asked on this page and what was found for each. */
-export const Conversation = ({ turns }: { turns: Turn[] }) => {
+interface ConversationProps {
+  turns: Turn[];
+  /** The question whose answer is being looked up. */
+  searching?: string;
+  guide: Guide;
+  /** Whether the last turn is waiting for an answer. */
+  isAsking: boolean;
+  composer: RefObject<HTMLTextAreaElement | null>;
+}
+
+/** The open chat, the newest answer last. */
+export const Conversation = ({
+  turns,
+  searching,
+  guide,
+  isAsking,
+  composer,
+}: ConversationProps) => {
   // The newest answer sits right above the message box.
   useEffect(() => {
-    if (turns.length > 0) window.scrollTo(0, document.body.scrollHeight);
-  }, [turns]);
+    if (turns.length > 0 || searching) {
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+  }, [turns, searching]);
 
   return (
     <div role="log" aria-label="Conversation" {...classes.logStyle}>
-      {turns.map(({ id, question, reply }) => (
+      {turns.map(({ id, question, reply, draft }, index) => (
         <section key={id} {...classes.turnStyle}>
           <h2 {...classes.questionStyle}>{question}</h2>
-          {reply ? (
-            <Answer reply={reply} />
-          ) : (
-            <p {...classes.textStyle}>Searching…</p>
-          )}
+          {draft &&
+            (isAsking && index === turns.length - 1 ? (
+              <OpenGuide draft={draft} guide={guide} composer={composer} />
+            ) : (
+              <ClosedGuide flow={guide.flows[draft.flow]} draft={draft} />
+            ))}
+          {reply && <Answer reply={reply} />}
         </section>
       ))}
+      {searching && (
+        <section {...classes.turnStyle}>
+          <h2 {...classes.questionStyle}>{searching}</h2>
+          <p {...classes.textStyle}>Searching…</p>
+        </section>
+      )}
     </div>
   );
 };
@@ -37,7 +65,16 @@ function Answer({ reply: { text, places } }: { reply: Reply }) {
   return (
     <Panel title={text}>
       {places.slice(0, isAll ? undefined : SHOWN).map((place) => (
-        <PlaceLink key={`${place.href} ${place.label}`} place={place} />
+        <PanelRow
+          key={`${place.href} ${place.label}`}
+          label={
+            <span {...classes.placeStyle}>
+              <span>{place.label}</span>
+              <span {...mutedStyle}>{place.detail}</span>
+            </span>
+          }
+          value={<PlaceLinks place={place} />}
+        />
       ))}
       {!isAll && places.length > SHOWN && (
         <Button variant="ghost" size="sm" onClick={() => setIsAll(true)}>
@@ -48,24 +85,34 @@ function Answer({ reply: { text, places } }: { reply: Reply }) {
   );
 }
 
-function PlaceLink({ place }: { place: Place }) {
-  const row = (
-    <PanelRow
-      label={<span {...linkStyle}>{place.label}</span>}
-      meta={place.detail}
-    />
-  );
-  return place.href.startsWith("/") ? (
-    <Link to={place.href} {...classes.placeStyle}>
-      {row}
-    </Link>
-  ) : (
-    <a
-      href={place.href}
-      onClick={() => place.projectId && writeScope("project", place.projectId)}
-      {...classes.placeStyle}
-    >
-      {row}
-    </a>
+function PlaceLinks({ place }: { place: Place }) {
+  const switchScope = () => {
+    if (place.projectId) writeScope("project", place.projectId);
+    if (place.environmentId) writeScope("environment", place.environmentId);
+  };
+  const open = {
+    "aria-label": `Open ${place.label}, ${place.detail}`,
+    onClick: switchScope,
+    children: "Open",
+    ...linkStyle,
+  };
+  return (
+    <span {...classes.placeLinksStyle}>
+      {place.href.startsWith("/") ? (
+        <Link to={place.href} {...open} />
+      ) : (
+        <a href={place.href} {...open} />
+      )}
+      <a
+        href={place.href}
+        target="_blank"
+        rel="noopener"
+        aria-label={`Open ${place.label}, ${place.detail}, in new window`}
+        onClick={switchScope}
+        {...linkStyle}
+      >
+        Open in new window
+      </a>
+    </span>
   );
 }

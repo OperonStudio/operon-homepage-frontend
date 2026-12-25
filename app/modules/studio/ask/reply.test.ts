@@ -33,24 +33,61 @@ test.each([
   expect(labels(text)).toEqual(expected);
 });
 
+const flow = (text: string, role?: Role) => ask(text, role).starts?.flow;
+
 test.each([
   "new project",
   "Create a project",
   "please add a new project.",
-])("opens the project form: %s", (text) => {
-  expect(ask(text, "owner").opens).toBe("project");
-  expect(ask(text, "editor").opens).toBe("project");
-  expect(ask(text, "viewer").opens).toBeUndefined();
+  "make a project for people in Spain",
+])("asks about a project: %s", (text) => {
+  expect(flow(text, "owner")).toBe("project");
+  expect(flow(text, "editor")).toBe("project");
+  expect(flow(text, "viewer")).toBeUndefined();
 });
 
 test.each([
   "invite someone",
   "add a teammate",
+  "add a new team member to the workspace",
   "I want to invite my boss",
-])("opens the invitation, for owners only: %s", (text) => {
-  expect(ask(text, "owner").opens).toBe("invite");
-  expect(ask(text, "editor").opens).toBeUndefined();
-  expect(ask(text, "viewer").opens).toBeUndefined();
+])("asks about an invitation, for owners only: %s", (text) => {
+  expect(flow(text, "owner")).toBe("invite");
+  expect(flow(text, "editor")).toBeUndefined();
+  expect(flow(text, "viewer")).toBeUndefined();
+});
+
+test.each([
+  "make a rule for people in Spain",
+  "new rule",
+  "Add a project rule for members",
+  "create a new collection rule",
+])("asks about a rule, not a person or project: %s", (text) => {
+  expect(flow(text, "editor")).toBe("rule");
+  expect(ask(text, "viewer")).toEqual({
+    text: "Your role in this workspace can’t create rules.",
+  });
+});
+
+test.each([
+  "make people in Spain see the summer hero",
+  "add users from Spain to the hero",
+  "show people in Spain another hero",
+  "create a banner for new members",
+  "make the project page blue",
+])("starts nothing when the request is not clear: %s", (text) => {
+  expect(ask(text).starts).toBeUndefined();
+});
+
+test("does not ask again for what was said", () => {
+  expect(ask("Invite Ana@Example.com.").starts?.answers.email.value).toBe(
+    "Ana@Example.com",
+  );
+  expect(ask("new project called “Summer Shop”").starts?.answers.name).toEqual({
+    value: "Summer Shop",
+    label: "Summer Shop",
+  });
+  expect(ask("new project").starts?.answers).toEqual({});
 });
 
 test("links to the page where other things are made", () => {
@@ -69,15 +106,15 @@ test.each([
 ])("says it cannot: %s", (text) => {
   const reply = ask(text);
   expect(reply.text).toMatch(/^That isn’t possible here yet\./);
-  expect(reply.opens).toBeUndefined();
+  expect(reply.starts).toBeUndefined();
   expect(reply.places).toBeUndefined();
 });
 
 test("offers only what the role may do", () => {
-  expect(ask("help", "owner").text).toMatch(/new project.*invite/);
+  expect(ask("help", "owner").text).toMatch(/new project.*new rule.*invite/);
   expect(ask("help", "editor").text).toMatch(/new project/);
   expect(ask("help", "editor").text).not.toMatch(/invite/);
-  expect(ask("help", "viewer").text).not.toMatch(/new project|invite/);
+  expect(ask("help", "viewer").text).not.toMatch(/new|invite/);
 });
 
 test("says when nothing matches", () => {

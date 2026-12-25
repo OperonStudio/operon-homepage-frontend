@@ -13,6 +13,7 @@ import {
 import { Link, useLocation } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { CONSOLE_URLS } from "#/common/products";
+import { usePins } from "./project-links";
 import { useCreateWorkspace, useScope, useScopeLevels } from "./scope";
 import { dockStyle } from "./style";
 
@@ -36,7 +37,10 @@ export const Page = ({ title, intro, actions, dock, children }: PageProps) => {
     current: "studio",
     urls: CONSOLE_URLS,
     pathname,
-    link: ({ href, ...props }) => <Link to={href} {...props} />,
+    link: ({ href, ...props }) => (
+      <Link to={href} activeOptions={{ exact: true }} {...props} />
+    ),
+    pins: usePins(),
   });
 
   return (

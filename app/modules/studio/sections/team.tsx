@@ -26,14 +26,9 @@ import {
   revokeInvitationMutation,
 } from "../api";
 import { Page } from "../page";
+import { ROLES } from "../roles";
 import { useCan, useScope } from "../scope";
 import * as classes from "../style";
-
-const ROLES = [
-  { value: "editor", label: "Editor, can change content and rules" },
-  { value: "viewer", label: "Viewer, can only look" },
-  { value: "owner", label: "Owner, can do everything" },
-];
 
 const roleName = (role: string) => role[0]?.toUpperCase() + role.slice(1);
 

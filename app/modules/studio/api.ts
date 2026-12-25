@@ -12,7 +12,7 @@ import { apiClient } from "#/lib";
  */
 const P = "/api";
 
-interface ProjectScope {
+export interface ProjectScope {
   workspaceId: string;
   environmentId: string;
   projectId: string;
@@ -39,9 +39,13 @@ export const PlatformEndpoints = {
     `${P}/workspaces/${workspaceId}/invitations`,
   INVITATION: (workspaceId: string, invitationId: string) =>
     `${P}/workspaces/${workspaceId}/invitations/${invitationId}`,
-  // The products' own records, read only to search them.
+  // The products' own records, for the chat on the overview.
   COLLECTIONS: ({ workspaceId, environmentId, projectId }: ProjectScope) =>
     `/compose/api/workspaces/${workspaceId}/environments/${environmentId}/projects/${projectId}/collections`,
+  COLLECTION: (scope: ProjectScope, collectionId: string): string =>
+    `${PlatformEndpoints.COLLECTIONS(scope)}/${collectionId}`,
+  CONTEXTS: (workspaceId: string) =>
+    `/compose/api/workspaces/${workspaceId}/contexts`,
   TRACKERS: ({ workspaceId, environmentId, projectId }: ProjectScope) =>
     `/analytics/api/workspaces/${workspaceId}/trackers?projectId=${projectId}&environmentId=${environmentId}`,
 } as const;
@@ -58,7 +62,16 @@ export const platformKeys = {
     ["platform", workspaceId, "api-keys", environmentId] as const,
   invitations: (workspaceId: string) =>
     ["platform", workspaceId, "invitations"] as const,
-  collections: (scope: ProjectScope) => ["compose", "collections", scope],
+  collections: (scope: ProjectScope): unknown[] => [
+    "compose",
+    "collections",
+    scope,
+  ],
+  collection: (scope: ProjectScope, collectionId: string) => [
+    ...platformKeys.collections(scope),
+    collectionId,
+  ],
+  contexts: (workspaceId: string) => ["compose", workspaceId, "contexts"],
   trackers: (scope: ProjectScope) => ["analytics", "trackers", scope],
 } as const;
 
@@ -203,6 +216,31 @@ export const collectionsQuery = (scope: ProjectScope) =>
     staleTime: 30_000,
   });
 
+/** A collection with what it holds in one environment. */
+export interface CollectionView {
+  variants: { key: string }[] | null;
+  ruleEngine: { decisions: { priority: number }[] | null };
+}
+
+export const collectionQuery = (scope: ProjectScope, collectionId: string) =>
+  queryOptions({
+    queryKey: platformKeys.collection(scope, collectionId),
+    queryFn: async () =>
+      await apiClient.get<CollectionView>(
+        PlatformEndpoints.COLLECTION(scope, collectionId),
+      ),
+  });
+
+/** What rules can tell visitors apart by, such as their country. */
+export const contextsQuery = (workspaceId: string) =>
+  queryOptions({
+    queryKey: platformKeys.contexts(workspaceId),
+    queryFn: async () =>
+      await apiClient.get<{ name: string; type: string }[]>(
+        PlatformEndpoints.CONTEXTS(workspaceId),
+      ),
+  });
+
 export const trackersQuery = (scope: ProjectScope) =>
   queryOptions({
     queryKey: platformKeys.trackers(scope),
@@ -237,18 +275,32 @@ export const deleteEnvironmentMutation = (workspaceId: string) =>
       ),
   });
 
+export const createProject = async (
+  workspaceId: string,
+  input: { name: string; description?: string; products: string[] },
+) =>
+  await apiClient.post<Project>(PlatformEndpoints.PROJECTS(workspaceId), input);
+
 export const createProjectMutation = (workspaceId: string) =>
   mutationOptions({
-    mutationFn: async (input: {
-      name: string;
-      description?: string;
-      products: string[];
-    }) =>
-      await apiClient.post<Project>(
-        PlatformEndpoints.PROJECTS(workspaceId),
-        input,
-      ),
+    mutationFn: async (input: Parameters<typeof createProject>[1]) =>
+      await createProject(workspaceId, input),
   });
+
+export const createRule = async (
+  scope: ProjectScope,
+  collectionId: string,
+  rule: {
+    label: string;
+    priority: number;
+    variant: string;
+    conditions: { attribute: string; operator: "="; value: string }[];
+  },
+) =>
+  await apiClient.post<{ id: string; label: string }>(
+    `${PlatformEndpoints.COLLECTION(scope, collectionId)}/rules`,
+    { ...rule, enabled: true, outcome: "visible" },
+  );
 
 export const updateProjectProductsMutation = (workspaceId: string) =>
   mutationOptions({
@@ -300,13 +352,19 @@ export const revokeKeyMutation = (workspaceId: string) =>
       ),
   });
 
+export const inviteMember = async (
+  workspaceId: string,
+  input: { email: string; role: string },
+) =>
+  await apiClient.post<Invitation>(
+    PlatformEndpoints.INVITATIONS(workspaceId),
+    input,
+  );
+
 export const inviteMemberMutation = (workspaceId: string) =>
   mutationOptions({
-    mutationFn: async (input: { email: string; role: string }) =>
-      await apiClient.post<Invitation>(
-        PlatformEndpoints.INVITATIONS(workspaceId),
-        input,
-      ),
+    mutationFn: async (input: Parameters<typeof inviteMember>[1]) =>
+      await inviteMember(workspaceId, input),
   });
 
 export const revokeInvitationMutation = (workspaceId: string) =>

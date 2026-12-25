@@ -1,5 +1,6 @@
 import { CONSOLE_URLS } from "#/common/products";
 import type { Role } from "../api";
+import type { Answers, FlowKey } from "./flows";
 
 export interface Place {
   kind: "page" | "project" | "collection" | "event";
@@ -9,13 +10,15 @@ export interface Place {
   href: string;
   /** The project to switch to before following the link. */
   projectId?: string;
+  /** The environment to switch to before following the link. */
+  environmentId?: string;
 }
 
 export interface Reply {
   text: string;
   places?: Place[];
-  /** The dialog this reply opens. */
-  opens?: "project" | "invite";
+  /** The guided questions this reply begins, with what was already said. */
+  starts?: { flow: FlowKey; answers: Answers };
 }
 
 interface Workspace {
@@ -24,12 +27,13 @@ interface Workspace {
 }
 
 interface Creatable {
-  noun: RegExp;
+  /** What has to follow "new" or "create a" for the request to be clear. */
+  asks: RegExp;
   /** Finishes "Your role can’t …" and "You can … here". */
   act: string;
   needs: Role;
-  opens?: Reply["opens"];
-  /** Where it is made, when that is not a dialog Studio can open. */
+  flow?: FlowKey;
+  /** Where it is made, when there are no questions for it. */
   page?: Place;
 }
 
@@ -40,33 +44,43 @@ const page = (label: string, detail: string, href: string): Place => ({
   href,
 });
 
+const PERSON =
+  "(someone|somebody|person|people|(team ?)?mates?|(team )?members?|users?|colleagues?)";
+
 const CREATABLE: Creatable[] = [
   {
-    noun: /^projects?$/,
+    asks: /^([\w-]+ )?rules?( |$)/,
+    act: "create rules",
+    needs: "editor",
+    flow: "rule",
+  },
+  {
+    asks: /^projects?( (called|named|for|in|with|to) .*)?$/,
     act: "create projects",
     needs: "editor",
-    opens: "project",
+    flow: "project",
   },
   {
-    noun: /^(someone|person|people|teammates?|members?|users?|colleagues?)$/,
+    // "People in Spain" are visitors, so nothing else may follow the noun.
+    asks: new RegExp(`^${PERSON}( to ((the|my|our|this) )?(team|workspace))?$`),
     act: "invite people",
     needs: "owner",
-    opens: "invite",
+    flow: "invite",
   },
   {
-    noun: /^environments?$/,
+    asks: /^environments?( |$)/,
     act: "create environments",
     needs: "editor",
     page: page("Environments", "Page in Studio", "/studio/environments"),
   },
   {
-    noun: /^keys?$/,
+    asks: /^(api )?keys?( |$)/,
     act: "make API keys",
     needs: "owner",
     page: page("API keys", "Page in Studio", "/studio/keys"),
   },
   {
-    noun: /^collections?$/,
+    asks: /^(content )?collections?( |$)/,
     act: "create collections",
     needs: "editor",
     page: page(
@@ -76,7 +90,7 @@ const CREATABLE: Creatable[] = [
     ),
   },
   {
-    noun: /^(events?|trackers?)$/,
+    asks: /^(events?|trackers?)( |$)/,
     act: "add events",
     needs: "editor",
     page: page(
@@ -86,6 +100,21 @@ const CREATABLE: Creatable[] = [
     ),
   },
 ];
+
+/** What was already answered in the request itself. */
+function answersIn(text: string, flow: FlowKey): Answers {
+  const said =
+    flow === "invite"
+      ? { email: text.match(/[^\s@<]+@[^\s@]+\.[^\s@>,;]*[^\s@>,;.!?]/)?.[0] }
+      : flow === "project"
+        ? { name: text.match(/\b(?:called|named) ["“']?(.+?)["”'.!]*$/i)?.[1] }
+        : {};
+  return Object.fromEntries(
+    Object.entries(said).flatMap(([key, value]) =>
+      value ? [[key, { value, label: value }]] : [],
+    ),
+  );
+}
 
 const KINDS: Record<string, Place["kind"]> = {
   project: "project",
@@ -104,6 +133,8 @@ const KINDS: Record<string, Place["kind"]> = {
 
 const LEAD_IN =
   /^((please|(can|could) (you|i)|how (do|can) i|i (want|need|would like) to|help me) )+/;
+const CREATE =
+  /^(new|create|add|make|start) ((a|an|the|my|our|me|another|new|one|some|more) )*/;
 const FIND = /^(find|show|open|go to|take me to|search|list|where|look for) /;
 const FILLER = new Set(
   "a all an any are do does find for go have i in is list look me my of on open please search show take the to we what where which".split(
@@ -113,7 +144,7 @@ const FILLER = new Set(
 
 /**
  * Answers one message. There is no AI model behind this: it searches what the
- * workspace holds and knows which forms exist. A model can take its place as
+ * workspace holds and knows which guided questions exist. A model can take its place as
  * long as it returns a `Reply`.
  */
 export function replyTo(text: string, { places, can }: Workspace): Reply {
@@ -124,26 +155,20 @@ export function replyTo(text: string, { places, can }: Workspace): Reply {
     .replace(LEAD_IN, "");
   const words = said.split(" ").filter(Boolean);
 
-  const isCreating = /^(new|create|add|make) /.test(said);
-  const wanted = /^invite\b/.test(said)
-    ? CREATABLE.find(({ opens }) => opens === "invite")
-    : isCreating
-      ? words
-          .slice(1, 5)
-          .map((word) => CREATABLE.find(({ noun }) => noun.test(word)))
-          .find(Boolean)
+  const wanted = /^invite( |$)/.test(said)
+    ? CREATABLE.find(({ flow }) => flow === "invite")
+    : CREATE.test(said)
+      ? CREATABLE.find(({ asks }) => asks.test(said.replace(CREATE, "")))
       : undefined;
   if (wanted) {
-    if (!can(wanted.needs)) {
-      return { text: `Your role in this workspace can’t ${wanted.act}.` };
+    const { act, needs, flow, page } = wanted;
+    if (!can(needs)) {
+      return { text: `Your role in this workspace can’t ${act}.` };
     }
-    if (wanted.page) {
-      return { text: `You can ${wanted.act} here.`, places: [wanted.page] };
+    if (flow) {
+      return { text: "", starts: { flow, answers: answersIn(text, flow) } };
     }
-    return {
-      text: "Opened the form. Nothing happens until you confirm it there.",
-      opens: wanted.opens,
-    };
+    return { text: `You can ${act} here.`, places: page && [page] };
   }
 
   const kind = words.map((word) => KINDS[word]).find(Boolean);
@@ -167,11 +192,14 @@ export function replyTo(text: string, { places, can }: Workspace): Reply {
   }
 
   const starts = [
-    can("editor") && "“new project” to start one",
-    can("owner") && "“invite” to bring someone in",
-  ].filter(Boolean);
+    can("editor") && "“new project”",
+    can("editor") && "“new rule”",
+    can("owner") && "“invite someone”",
+  ].filter((start) => start !== false);
   const offer = `You can find a project, collection, event or page by its name.${
-    starts.length > 0 ? ` You can also type ${starts.join(" or ")}.` : ""
+    starts.length > 0
+      ? ` You can also type ${new Intl.ListFormat("en", { type: "disjunction" }).format(starts)}.`
+      : ""
   }`;
   if (/^(help|hi|hello|what can you do)$/.test(said)) return { text: offer };
   if (FIND.test(said)) {

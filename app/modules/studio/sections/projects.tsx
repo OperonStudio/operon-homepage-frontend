@@ -15,6 +15,7 @@ import {
   Input,
   LoadingRows,
   Modal,
+  PRODUCTS,
   toast,
 } from "@operonstudio/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,7 +29,7 @@ import {
   updateProjectProductsMutation,
 } from "../api";
 import { Page } from "../page";
-import { PRODUCTS } from "../products";
+import { ProjectLinks } from "../project-links";
 import { useCan, useScope } from "../scope";
 import * as classes from "../style";
 
@@ -97,6 +98,11 @@ export const StudioProjects = () => {
               key: "name",
               header: "Name",
               cell: (project) => project.name,
+            },
+            {
+              key: "open",
+              header: "Open",
+              cell: (project) => <ProjectLinks project={project} />,
             },
             {
               key: "created",
