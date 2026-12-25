@@ -38,6 +38,8 @@ export const introTextStyle = css({
   color: "var(--operon-color-text-muted)",
 });
 
+// The 1001-1300 and 1000 ranges must not overlap: the compiler decides which
+// media query comes last, not the order they are written in.
 export const sceneStyle = css({
   position: "relative",
   height: "720px",
@@ -68,7 +70,7 @@ export const shopStyle = css({
   width: "980px",
   height: "600px",
   marginLeft: "-610px",
-  "@media (max-width: 1300px)": {
+  "@media (min-width: 1001px) and (max-width: 1300px)": {
     left: 0,
     width: "calc(100% - 200px)",
     marginLeft: "20px",
@@ -76,6 +78,7 @@ export const shopStyle = css({
   "@media (max-width: 1000px)": {
     position: "relative",
     top: 0,
+    left: 0,
     width: "100%",
     height: "auto",
     marginLeft: 0,
@@ -103,7 +106,9 @@ export const shopNavStyle = css({
   minHeight: "54px",
   // Clears the change panel, which overlaps this corner.
   padding: "0 176px 0 26px",
-  "@media (max-width: 1300px)": { padding: "0 244px 0 26px" },
+  "@media (min-width: 1001px) and (max-width: 1300px)": {
+    padding: "0 244px 0 26px",
+  },
   fontSize: "14px",
   color: "var(--operon-color-text-muted)",
   "@media (max-width: 1000px)": { padding: "0 20px", gap: "16px" },
@@ -124,8 +129,9 @@ export const shopBodyStyle = css({
   flex: 1,
   flexWrap: "wrap",
   // The panel overlaps more of the window here; keep the words clear of it.
-  "@media (max-width: 1300px)": { paddingRight: "224px" },
-  "@media (max-width: 1000px)": { paddingRight: 0 },
+  "@media (min-width: 1001px) and (max-width: 1300px)": {
+    paddingRight: "224px",
+  },
 });
 
 export const shopPictureStyle = css({
@@ -208,7 +214,7 @@ export const panelStyle = css({
   width: "384px",
   marginLeft: "226px",
   padding: "18px 20px 20px",
-  "@media (max-width: 1300px)": {
+  "@media (min-width: 1001px) and (max-width: 1300px)": {
     left: "auto",
     right: "20px",
     marginLeft: 0,
@@ -216,8 +222,10 @@ export const panelStyle = css({
   "@media (max-width: 1000px)": {
     position: "relative",
     top: 0,
+    left: 0,
     right: 0,
     width: "100%",
+    marginLeft: 0,
   },
 });
 
