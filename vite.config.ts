@@ -10,6 +10,7 @@ import { defineConfig, loadEnv } from "vite";
 import viteCompression from "vite-plugin-compression";
 
 const repoRoot = path.resolve("..");
+const appRoot = process.cwd();
 
 /**
  * Resolves a backend origin from the first environment variable that is set.
@@ -99,6 +100,12 @@ const config = defineConfig(({ mode }) => {
     },
     resolve: {
       tsconfigPaths: true,
+      alias: {
+        "@tanstack/react-query": path.resolve(
+          appRoot,
+          "node_modules/@tanstack/react-query",
+        ),
+      },
       dedupe: [
         "solid-js",
         "solid-js/web",
@@ -109,6 +116,9 @@ const config = defineConfig(({ mode }) => {
     },
     optimizeDeps: {
       include: ["solid-js", "solid-js/web"],
+    },
+    ssr: {
+      noExternal: ["@operonstudio/ui"],
     },
     server: {
       fs: {

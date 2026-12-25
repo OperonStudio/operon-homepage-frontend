@@ -1,4 +1,5 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 
 export function getContext() {
   const queryClient = new QueryClient({
@@ -23,4 +24,17 @@ export function getContext() {
     queryClient,
   };
 }
-export default function TanstackQueryProvider() {}
+
+export default function TanstackQueryProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
+
+  return (
+    <QueryClientProvider client={router.options.context.queryClient}>
+      {children}
+    </QueryClientProvider>
+  );
+}
