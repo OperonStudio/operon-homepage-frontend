@@ -1,7 +1,6 @@
 import { useAuth } from "@operonstudio/auth";
-import { Button } from "@operonstudio/ui";
+import { Button, OperonLockup } from "@operonstudio/ui";
 import { Link } from "@tanstack/react-router";
-import { Logo } from "#/common/brand";
 import { linkButtonStyle, merge, wrapStyle } from "../../../site/style";
 import { NAV_LINKS } from "./data";
 import * as classes from "./style";
@@ -13,7 +12,7 @@ export const SiteHeader = () => {
     <header {...classes.headerStyle}>
       <div {...merge(wrapStyle, classes.rowStyle)}>
         <Link to="/" aria-label="Operon home" {...classes.logoStyle}>
-          <Logo height={30} />
+          <OperonLockup height={30} />
         </Link>
         <nav aria-label="Main" {...classes.navStyle}>
           {NAV_LINKS.map(({ label, to, hash }) => (

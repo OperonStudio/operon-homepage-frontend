@@ -1,92 +1,143 @@
-import { Box, Button, Chip, Input } from "@operonstudio/ui";
+import { Plus } from "@operonstudio/icons";
+import {
+  Badge,
+  Button,
+  ConfirmModal,
+  CopyValue,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  LoadingRows,
+  PromptModal,
+  toast,
+} from "@operonstudio/ui";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { usePlatform } from "../platform/hooks";
-import { PageHead, Row, Table } from "../platform/parts";
-import * as classes from "../platform/style";
-
-const COLUMNS = "1.4fr 1.4fr auto";
+import {
+  deleteEnvironmentMutation,
+  type Environment,
+  platformKeys,
+} from "../api";
+import { Page } from "../page";
+import { useCan, useCreateEnvironment, useScope } from "../scope";
+import * as classes from "../style";
 
 export const StudioEnvironments = () => {
-  const platform = usePlatform();
-  const [name, setName] = useState("");
-  const [isAdding, setIsAdding] = useState(false);
+  const { workspaceId, environmentId, environments } = useScope();
+  const can = useCan();
+  const queryClient = useQueryClient();
+  const create = useCreateEnvironment();
+  const [isNaming, setIsNaming] = useState(false);
+  const [deleting, setDeleting] = useState<Environment | null>(null);
 
-  const create = () => {
-    if (!name.trim()) return;
-    platform.createEnvironment(name.trim());
-    setName("");
-    setIsAdding(false);
-  };
+  const remove = useMutation({
+    ...deleteEnvironmentMutation(workspaceId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: platformKeys.environments(workspaceId),
+      });
+      toast.success("Environment deleted");
+    },
+    onError: () => toast.error("The environment was not deleted. Try again."),
+  });
+
+  const createButton = can("editor") && (
+    <Button
+      size="sm"
+      startIcon={<Plus size={16} />}
+      loading={create.isPending}
+      onClick={() => setIsNaming(true)}
+    >
+      Create environment
+    </Button>
+  );
 
   return (
-    <Box {...classes.pageStyle}>
-      <PageHead
-        title="Environments"
-        subtitle="Each gets its own API key. Promoting means handing your build the next one's key."
-        action={
-          <Button size="sm" onClick={() => setIsAdding((open) => !open)}>
-            {isAdding ? "Cancel" : "New environment"}
-          </Button>
-        }
-      />
-
-      <Table
-        columns={COLUMNS}
-        headers={["Name", "ID", ""]}
-        empty="No environments yet. Add one before issuing keys."
-        isEmpty={platform.environments.length === 0 && !isAdding}
-        footer={
-          isAdding && (
-            <>
-              <Input
-                placeholder="production"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                onKeyDown={(event) => event.key === "Enter" && create()}
-                style={{ minWidth: "200px" }}
-              />
-              <Button
-                size="sm"
-                disabled={!name.trim() || platform.isBusy}
-                onClick={create}
-              >
-                Create
-              </Button>
-            </>
-          )
-        }
-      >
-        {platform.environments.map((environment) => (
-          <Row key={environment.id} columns={COLUMNS}>
-            <Box {...classes.cellPrimaryStyle}>
-              {environment.name}
-              {environment.id === platform.environmentId && (
-                <span style={{ marginLeft: 8 }}>
-                  <Chip size="sm" color="secondary" variant="subtle" label="selected" />
+    <Page
+      title="Environments"
+      intro="Each one keeps its own content, rules, events and API keys."
+      actions={environments.data?.length ? createButton : null}
+    >
+      {environments.isError ? (
+        <ErrorState
+          title="Your environments did not load"
+          onRetry={() => environments.refetch()}
+        />
+      ) : environments.isPending ? (
+        <LoadingRows />
+      ) : environments.data.length === 0 ? (
+        <EmptyState
+          title="No environments yet"
+          description="Add one for each place your app runs. Development, staging and production is a good set."
+          action={createButton}
+        />
+      ) : (
+        <DataTable
+          label="Environments"
+          rows={environments.data}
+          rowKey={(environment) => environment.id}
+          columns={[
+            {
+              key: "name",
+              header: "Name",
+              cell: (environment) => (
+                <span {...classes.inlineStyle}>
+                  {environment.name}
+                  {environment.id === environmentId && (
+                    <Badge color="neutral">Viewing</Badge>
+                  )}
                 </span>
-              )}
-            </Box>
-            <Box {...classes.monoStyle}>{environment.id}</Box>
-            <Box {...classes.actionsCellStyle}>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `Delete "${environment.name}"? Content published to it and its keys stop working.`,
-                    )
-                  ) {
-                    platform.deleteEnvironment(environment.id);
-                  }
-                }}
-              >
-                Delete
-              </Button>
-            </Box>
-          </Row>
-        ))}
-      </Table>
-    </Box>
+              ),
+            },
+            {
+              key: "id",
+              header: "Environment ID",
+              cell: (environment) => (
+                <CopyValue
+                  value={environment.id}
+                  label={`the ID of ${environment.name}`}
+                >
+                  {`…${environment.id.slice(-6)}`}
+                </CopyValue>
+              ),
+            },
+            {
+              key: "actions",
+              header: "",
+              align: "right",
+              cell: (environment) =>
+                can("owner") && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Delete ${environment.name}`}
+                    onClick={() => setDeleting(environment)}
+                  >
+                    Delete
+                  </Button>
+                ),
+            },
+          ]}
+        />
+      )}
+      <PromptModal
+        isOpen={isNaming}
+        onClose={() => setIsNaming(false)}
+        onSubmit={(name) => create.mutate(name)}
+        title="Name the environment"
+        placeholder="Staging"
+        submitText="Create environment"
+      />
+      <ConfirmModal
+        isOpen={deleting !== null}
+        onClose={() => setDeleting(null)}
+        onConfirm={() => deleting && remove.mutate(deleting.id)}
+        title={`Delete ${deleting?.name}?`}
+        message="Everything published in it stops being served, and its API keys stop working. This cannot be undone."
+        confirmText="Delete environment"
+        confirmPhrase={deleting?.name}
+        isDestructive
+      />
+    </Page>
   );
 };

@@ -5,8 +5,8 @@ import {
   Search,
   Settings,
 } from "@operonstudio/icons";
+import { OperonMark } from "@operonstudio/ui";
 import type { ReactNode } from "react";
-import { Mark } from "#/common/brand";
 import {
   ChangesGlyph,
   ContentGlyph,
@@ -60,7 +60,7 @@ export const ConsoleFrame = ({
     <div {...classes.sideStyle} aria-hidden="true">
       <div {...classes.workspaceStyle}>
         <span {...classes.workspaceMarkStyle}>
-          <Mark size={18} />
+          <OperonMark size={18} />
         </span>
         <span {...classes.growStyle}>Halden</span>
         <ChevronDown size={14} />

@@ -1,0 +1,38 @@
+/* What only the public site draws. The rest of the theme is @operonstudio/ui. */
+
+:root {
+  /* Disabled controls and the ink bands. */
+  --operon-color-disabled: #c3c8d0;
+  --operon-color-disabled-text: #3b4049;
+  --operon-ink-raised: #23262d;
+  --operon-ink-border: #2d3138;
+  --operon-ink-border-strong: #33373f;
+  --operon-ink-text: #e7e9ed;
+  --operon-ink-text-muted: #c3c8d0;
+  --operon-ink-text-subtle: #a7adb7;
+  --operon-ink-text-faint: #8f97a3;
+  --operon-ink-success: #5fd3a5;
+  --operon-ink-danger: #ff9d8a;
+  --operon-ink-code: #7fd9b3;
+
+  /* Site: the example shop's lamp. */
+  --lamp-wall: #dfe4e0;
+  --lamp-table: #c9cec9;
+  --lamp-table-shadow: #9ca49f;
+  --lamp-metal: #23262d;
+  --lamp-shade: #f3694a;
+  --lamp-shade-deep: #c8432a;
+  --lamp-shade-inside: #8e2c1a;
+  --lamp-light: #ffd98a;
+  --lamp-pool: #ffe7b3;
+  --lamp-bulb: #fff0c8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

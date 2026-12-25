@@ -1,238 +1,165 @@
 import {
   Avatar,
-  Box,
-  Chip,
-  DeltaPill,
-  MetricHeadline,
+  Button,
+  EmptyState,
+  ErrorState,
+  LoadingRows,
   Panel,
   PanelRow,
-  SegmentedControl,
   StatTile,
+  writeScope,
 } from "@operonstudio/ui";
-import { BarChart3, ChevronRight, Code, Database } from "@operonstudio/icons";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
-import type { Product } from "../platform/api";
-import { usePlatform } from "../platform/hooks";
-import * as classes from "./overview.style";
+import { CONSOLE_URLS } from "#/common/products";
+import {
+  apiKeysQuery,
+  invitationsQuery,
+  membersQuery,
+  type Project,
+  projectsQuery,
+} from "../api";
+import { Page } from "../page";
+import { useCan, useScope } from "../scope";
+import * as classes from "../style";
 
-const PRODUCT_META: Record<Product, { label: string; icon: React.ReactNode }> =
-  {
-    compose: { label: "Compose", icon: <Database size={16} /> },
-    codeblocks: { label: "Codeblocks", icon: <Code size={16} /> },
-    analytics: { label: "Analytics", icon: <BarChart3 size={16} /> },
-  };
+const SHOWN = 5;
 
-const ALL_PRODUCTS: Product[] = ["compose", "codeblocks", "analytics"];
+const plural = (count: number, one: string, many = `${one}s`) =>
+  `${count} ${count === 1 ? one : many}`;
 
-/** A project with no `products` predates the field and counts for all three. */
-const productsOf = (products?: Product[]) =>
-  products && products.length > 0 ? products : ALL_PRODUCTS;
-
-/** Avatar takes a fallback node, so the initial is derived here. */
-const initialOf = (member: { name?: string; email: string }) =>
-  (member.name || member.email).charAt(0).toUpperCase();
-
-const share = (part: number, total: number) =>
-  total === 0 ? "0%" : `${Math.round((part / total) * 100)}%`;
-
+/** What is in this workspace, and the way into each part of it. */
 export const StudioOverview = () => {
-  const platform = usePlatform();
-  const [scope, setScope] = useState<"projects" | "keys">("projects");
+  const { workspaceId, environmentId, environment, environments } = useScope();
+  const can = useCan();
+  const projects = useQuery(projectsQuery(workspaceId));
+  const members = useQuery(membersQuery(workspaceId));
+  const invitations = useQuery(invitationsQuery(workspaceId));
+  const keys = useQuery(apiKeysQuery(workspaceId, environmentId));
+  const lists = [projects, members, invitations, keys, environments];
 
-  const workspace = platform.workspaces.find(
-    (w) => w.id === platform.workspaceId,
-  );
-
-  const projects = platform.projects;
-  const totalKeys = platform.keyGroups.reduce(
-    (sum, group) => sum + group.keys.length,
-    0,
-  );
-
-  // How many projects have each product switched on. This is the one number a
-  // workspace owner cannot get anywhere else in the console.
-  const adoption = ALL_PRODUCTS.map((product) => {
-    const count = projects.filter((p) =>
-      productsOf(p.products).includes(product),
-    ).length;
-    return { product, count };
-  }).sort((a, b) => b.count - a.count);
-
-  const configured = projects.filter(
-    (p) => productsOf(p.products).length === ALL_PRODUCTS.length,
-  ).length;
-
-  const owners = platform.members.filter((m) => m.role === "owner").length;
-
-  return (
-    <Box {...classes.pageStyle}>
-      <Box {...classes.headerRowStyle}>
-        <Box {...classes.memberChipsStyle}>
-          {platform.members.slice(0, 3).map((member) => (
-            <Chip
-              key={member.id}
-              color="secondary"
-              variant="subtle"
-              className={classes.memberChipStyle.className}
-              startIcon={<Avatar size="sm" fallback={initialOf(member)} />}
-              label={member.name || member.email}
-            />
-          ))}
-          {platform.members.length > 3 && (
-            <Chip
-              color="secondary"
-              variant="subtle"
-              className={classes.memberChipStyle.className}
-              label={`+${platform.members.length - 3} more`}
-            />
-          )}
-        </Box>
-        <SegmentedControl
-          label="Overview scope"
-          value={scope}
-          onChange={setScope}
-          options={[
-            { value: "projects", label: "Projects" },
-            { value: "keys", label: "API keys" },
-          ]}
+  const content = () => {
+    if (lists.some((list) => list.isError)) {
+      return (
+        <ErrorState
+          title="Your workspace did not load"
+          onRetry={() => {
+            for (const list of lists) if (list.isError) list.refetch();
+          }}
         />
-      </Box>
-
-      <h1 {...classes.titleStyle}>{workspace?.name ?? "Studio"}</h1>
-
-      <Box {...classes.leadRowStyle}>
-        <MetricHeadline
-          label={scope === "projects" ? "Projects" : "API keys"}
-          value={scope === "projects" ? projects.length : totalKeys}
-          deltas={
-            <>
-              <DeltaPill>
-                {share(configured, projects.length)} full stack
-              </DeltaPill>
-              <DeltaPill tone="neutral">
-                {platform.environments.length} environments
-              </DeltaPill>
-            </>
-          }
-          meta={
-            workspace
-              ? `Created ${new Date(workspace.createdAt).toLocaleDateString(
-                  undefined,
-                  { day: "numeric", month: "short", year: "numeric" },
-                )}`
-              : undefined
-          }
-        />
-
-        <Box {...classes.tileRowStyle}>
-          <StatTile
-            label="Members"
-            value={platform.members.length}
-            footer={
-              <span {...classes.tileMetaStyle}>
-                {owners} {owners === 1 ? "owner" : "owners"}
-              </span>
-            }
-          />
-          <StatTile
-            tone="inverse"
-            label="Pending invites"
-            value={platform.invitations.length}
-            footer={
-              <Link to="/studio/team" {...classes.tileLinkStyle}>
-                Manage <ChevronRight size={13} />
+      );
+    }
+    if (!projects.data || !members.data) {
+      return <LoadingRows rows={4} height={88} />;
+    }
+    if (projects.data.length === 0) {
+      return (
+        <EmptyState
+          title="No projects yet"
+          description="A project is one site or app. Its content, rules and events live in it."
+          action={
+            can("editor") && (
+              <Link to="/studio/projects" style={{ textDecoration: "none" }}>
+                <Button>Go to projects</Button>
               </Link>
-            }
-          />
+            )
+          }
+        />
+      );
+    }
+
+    const keyCount = keys.data?.reduce((sum, p) => sum + p.keys.length, 0);
+    const invited = invitations.data?.length ?? 0;
+    return (
+      <>
+        <div {...classes.tilesStyle}>
+          <StatTile label="Projects" value={projects.data.length} />
           <StatTile
             label="Environments"
-            value={platform.environments.length}
-            footer={
-              <span {...classes.tileMetaStyle}>
-                {platform.environments[0]?.name ?? "None yet"}
-              </span>
-            }
+            value={environments.data?.length ?? 0}
           />
           <StatTile
-            tone={totalKeys === 0 ? "outlined" : "plain"}
             label="API keys"
-            value={totalKeys}
-            footer={
-              <Link to="/studio/keys" {...classes.tileLinkStyle}>
-                Manage <ChevronRight size={13} />
+            value={keyCount ?? 0}
+            footer={environment && `in ${environment.name}`}
+          />
+          <StatTile
+            label="People"
+            value={members.data.length}
+            footer={invited > 0 && `${plural(invited, "invitation")} waiting`}
+          />
+        </div>
+        <div {...classes.panelsStyle}>
+          <Panel
+            title="Projects"
+            action={
+              <Link to="/studio/projects" {...classes.linkStyle}>
+                All projects
               </Link>
             }
-          />
-        </Box>
-      </Box>
-
-      <Box {...classes.gridStyle}>
-        <Panel
-          title="Product adoption"
-          caption="Projects with each product switched on."
-        >
-          {adoption.map(({ product, count }) => (
-            <PanelRow
-              key={product}
-              icon={PRODUCT_META[product].icon}
-              label={PRODUCT_META[product].label}
-              value={count}
-              meta={share(count, projects.length)}
-            />
-          ))}
-        </Panel>
-
-        <Panel
-          title="Projects"
-          action={
-            <Link to="/studio/projects" {...classes.panelLinkStyle}>
-              All projects <ChevronRight size={13} />
-            </Link>
-          }
-        >
-          {projects.length === 0 ? (
-            <Box {...classes.emptyStyle}>
-              No projects yet. Create one to get started.
-            </Box>
-          ) : (
-            projects
-              .slice(0, 4)
-              .map((project) => (
+          >
+            {projects.data.slice(0, SHOWN).map((project) => (
+              <PanelRow
+                key={project.id}
+                label={project.name}
+                value={<ProjectLinks project={project} />}
+              />
+            ))}
+          </Panel>
+          <Panel
+            title="People"
+            action={
+              <Link to="/studio/team" {...classes.linkStyle}>
+                Team
+              </Link>
+            }
+          >
+            {members.data.slice(0, SHOWN).map((member) => {
+              const name = member.name || member.email;
+              return (
                 <PanelRow
-                  key={project.id}
-                  label={project.name}
-                  value={productsOf(project.products).length}
-                  meta="products"
-                />
-              ))
-          )}
-        </Panel>
-
-        <Panel
-          title="Team"
-          action={
-            <Link to="/studio/team" {...classes.panelLinkStyle}>
-              Manage <ChevronRight size={13} />
-            </Link>
-          }
-        >
-          {platform.members.length === 0 ? (
-            <Box {...classes.emptyStyle}>No members yet.</Box>
-          ) : (
-            platform.members
-              .slice(0, 4)
-              .map((member) => (
-                <PanelRow
-                  key={member.id}
-                  icon={<Avatar size="sm" fallback={initialOf(member)} />}
-                  label={member.name || member.email}
+                  key={member.id || member.userId}
+                  icon={<Avatar size="sm" fallback={name[0]?.toUpperCase()} />}
+                  label={name}
                   meta={member.role}
                 />
-              ))
-          )}
-        </Panel>
-      </Box>
-    </Box>
-  );
+              );
+            })}
+          </Panel>
+        </div>
+      </>
+    );
+  };
+
+  return <Page title="Overview">{content()}</Page>;
 };
+
+/** Absent products mean every product: projects predate the field. */
+const uses = (project: Project, product: string) =>
+  project.products?.includes(product) ?? true;
+
+function ProjectLinks({ project }: { project: Project }) {
+  return (
+    <span {...classes.inlineStyle}>
+      {uses(project, "compose") && (
+        <a
+          href={`${CONSOLE_URLS.compose}/projects/${project.id}`}
+          aria-label={`Content of ${project.name}`}
+          {...classes.linkStyle}
+        >
+          Content
+        </a>
+      )}
+      {uses(project, "analytics") && (
+        <a
+          href={`${CONSOLE_URLS.analytics}/dashboard`}
+          onClick={() => writeScope("project", project.id)}
+          aria-label={`Events of ${project.name}`}
+          {...classes.linkStyle}
+        >
+          Events
+        </a>
+      )}
+    </span>
+  );
+}

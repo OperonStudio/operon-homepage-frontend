@@ -1,5 +1,5 @@
+import { OperonLockup, OperonMark } from "@operonstudio/ui";
 import { Link } from "@tanstack/react-router";
-import { Logo, Mark } from "#/common/brand";
 import {
   inkBandStyle,
   linkButtonOnInkStyle,
@@ -19,7 +19,7 @@ export const SiteFooter = ({ closing }: { closing: boolean }) => (
     {closing && (
       <>
         <div {...classes.markStyle}>
-          <Mark size={620} />
+          <OperonMark size={620} />
         </div>
         <section {...merge(wrapStyle, classes.closingStyle)}>
           <h2 {...classes.titleStyle}>
@@ -36,7 +36,7 @@ export const SiteFooter = ({ closing }: { closing: boolean }) => (
     )}
     <footer {...merge(wrapStyle, classes.footerStyle)}>
       <span {...classes.logoStyle}>
-        <Logo height={26} />
+        <OperonLockup height={26} />
       </span>
       {FOOTER_LINKS.map((link) => (
         <Link key={link.label} {...link} {...classes.linkStyle}>

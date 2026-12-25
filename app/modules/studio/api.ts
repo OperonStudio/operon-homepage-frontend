@@ -63,13 +63,10 @@ export interface Environment {
   name: string;
 }
 
-/** The product consoles a project has been set up for. */
-export type Product = "compose" | "analytics" | "codeblocks";
-
-export const PRODUCTS: { value: Product; label: string }[] = [
-  { value: "compose", label: "Compose" },
-  { value: "analytics", label: "Analytics" },
-  { value: "codeblocks", label: "Codeblocks" },
+/** What a project can be set up for. The API may name others. */
+export const PRODUCTS = [
+  { value: "compose", label: "Compose", description: "Content and rules" },
+  { value: "analytics", label: "Analytics", description: "Events" },
 ];
 
 export interface Project {
@@ -78,16 +75,18 @@ export interface Project {
   name: string;
   description?: string | null;
   /** Absent means every product, not none: projects predate this field. */
-  products?: Product[];
+  products?: string[];
   createdAt: string;
 }
+
+export type Role = "viewer" | "editor" | "owner";
 
 export interface Member {
   id: string;
   userId: string;
   name: string;
   email: string;
-  role: string;
+  role: Role;
   createdAt: string;
 }
 
@@ -174,6 +173,7 @@ export const apiKeysQuery = (workspaceId: string, environmentId: string) =>
     enabled: Boolean(workspaceId && environmentId),
   });
 
+/** Invitations nobody has answered yet. */
 export const invitationsQuery = (workspaceId: string) =>
   queryOptions({
     queryKey: platformKeys.invitations(workspaceId),
@@ -181,6 +181,8 @@ export const invitationsQuery = (workspaceId: string) =>
       await apiClient.get<Invitation[]>(
         PlatformEndpoints.INVITATIONS(workspaceId),
       ),
+    select: (invitations) =>
+      invitations.filter(({ status }) => !status || status === "pending"),
     enabled: Boolean(workspaceId),
   });
 
@@ -213,7 +215,7 @@ export const createProjectMutation = (workspaceId: string) =>
     mutationFn: async (input: {
       name: string;
       description?: string;
-      products: Product[];
+      products: string[];
     }) =>
       await apiClient.post<Project>(
         PlatformEndpoints.PROJECTS(workspaceId),
@@ -228,7 +230,7 @@ export const updateProjectProductsMutation = (workspaceId: string) =>
       products,
     }: {
       projectId: string;
-      products: Product[];
+      products: string[];
     }) =>
       await apiClient.patch<Project>(
         PlatformEndpoints.PROJECT(workspaceId, projectId),

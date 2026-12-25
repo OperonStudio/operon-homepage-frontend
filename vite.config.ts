@@ -1,7 +1,7 @@
+import path from "node:path";
 import { morphcss } from "@morph-css/kit/vite";
 import babel from "@rolldown/plugin-babel";
 import { devtools } from "@tanstack/devtools-vite";
-import path from "node:path";
 
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
@@ -45,14 +45,12 @@ const PRODUCTION_ORIGINS = {
   platform: "https://operon-homepage-backend.onrender.com",
   compose: "https://operon-compose-backend.onrender.com",
   analytics: "https://operon-analytics-backend.onrender.com",
-  codeblocks: "https://operon-codeblocks-backend.onrender.com",
 };
 
 const LOCAL_ORIGINS = {
   platform: "http://localhost:8081",
   compose: "http://localhost:8080",
   analytics: "http://localhost:8083",
-  codeblocks: "http://localhost:8084",
 };
 
 /**

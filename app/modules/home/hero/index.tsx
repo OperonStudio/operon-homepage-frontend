@@ -1,7 +1,6 @@
-import { Button } from "@operonstudio/ui";
+import { Button, OperonMark } from "@operonstudio/ui";
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
-import { Mark } from "#/common/brand";
 import { ContentGlyph, EventGlyph, RuleGlyph } from "../../site/glyphs";
 import { Lamp } from "../../site/lamp";
 import { Status } from "../../site/status";
@@ -148,7 +147,7 @@ export const Hero = () => {
 
         <div {...merge(windowStyle, classes.panelStyle)}>
           <div {...classes.panelHeadStyle}>
-            <Mark size={22} />
+            <OperonMark size={22} />
             <span {...classes.panelTitleStyle}>New change</span>
             <ChangeStatus step={step} />
           </div>

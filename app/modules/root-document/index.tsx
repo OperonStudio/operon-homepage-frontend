@@ -1,10 +1,5 @@
 import { AuthProvider } from "@operonstudio/auth";
-import {
-  lightTheme,
-  ThemeProvider,
-  Toaster,
-  TopProgressBar,
-} from "@operonstudio/ui";
+import { Toaster, TopProgressBar } from "@operonstudio/ui";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { HeadContent, Scripts, useLocation } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
@@ -39,7 +34,7 @@ function RootLayout({ children }: { children: React.ReactNode }) {
 
 export const RootDocument = ({ children }: { children: React.ReactNode }) => {
   return (
-    <html lang="en" data-theme="light">
+    <html lang="en">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -47,27 +42,25 @@ export const RootDocument = ({ children }: { children: React.ReactNode }) => {
       </head>
       <body>
         <TanstackQueryProvider>
-          <ThemeProvider theme={lightTheme}>
-            <AuthProvider>
-              <TopProgressBar />
-              <Toaster />
-              <RootLayout>{children}</RootLayout>
-              {isDev && (
-                <TanStackDevtools
-                  config={{
-                    position: "bottom-left",
-                  }}
-                  plugins={[
-                    {
-                      name: "TanStack Router",
-                      render: <TanStackRouterDevtoolsPanel />,
-                    },
-                    TanStackQueryDevtools,
-                  ]}
-                />
-              )}
-            </AuthProvider>
-          </ThemeProvider>
+          <AuthProvider>
+            <TopProgressBar />
+            <Toaster />
+            <RootLayout>{children}</RootLayout>
+            {isDev && (
+              <TanStackDevtools
+                config={{
+                  position: "bottom-left",
+                }}
+                plugins={[
+                  {
+                    name: "TanStack Router",
+                    render: <TanStackRouterDevtoolsPanel />,
+                  },
+                  TanStackQueryDevtools,
+                ]}
+              />
+            )}
+          </AuthProvider>
         </TanstackQueryProvider>
         <Scripts />
       </body>

@@ -4,7 +4,7 @@ import operonMorphCss from "@operonstudio/ui/dist/morphcss.css?url";
 import operonCss from "@operonstudio/ui/dist/style.css?url";
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext } from "@tanstack/react-router";
-import themeCss from "#/theme/operon.css?url";
+import siteCss from "#/theme/site.css?url";
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -20,19 +20,11 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-      {
-        rel: "preload",
-        as: "font",
-        type: "font/woff2",
-        href: "/fonts/geist-latin.woff2",
-        crossOrigin: "anonymous",
-      },
       { rel: "preload", as: "style", href: operonCss },
       { rel: "preload", as: "style", href: operonMorphCss },
       { rel: "stylesheet", href: operonCss },
       { rel: "stylesheet", href: operonMorphCss },
-      // Last, so its values replace the library's.
-      { rel: "stylesheet", href: themeCss },
+      { rel: "stylesheet", href: siteCss },
     ],
   }),
   shellComponent: RootDocument,
