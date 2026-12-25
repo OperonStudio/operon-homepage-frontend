@@ -136,6 +136,10 @@ const config = defineConfig(({ mode }) => {
       tanstackStart(),
       nitro({
         routeRules: {
+          // Nobody may put the page that lets an agent in inside their own.
+          "/connect": {
+            headers: { "Content-Security-Policy": "frame-ancestors 'none'" },
+          },
           "/api/content/**": {
             proxy: `${composeBackend}/api/content/**`,
           },

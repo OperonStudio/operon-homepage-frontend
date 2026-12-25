@@ -11,6 +11,8 @@ import { startFlow } from "./flow";
 /** How far somebody is with setting up a project in this workspace. */
 export interface Start {
   draft?: Draft;
+  /** When it was handed to an agent, by the server's clock. */
+  agentSince?: string;
   /** The project the questions made. */
   madeId?: string;
   /** They would rather look around first. */

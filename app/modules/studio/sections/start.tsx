@@ -6,18 +6,21 @@ import {
   LoadingRows,
   Panel,
   PanelRow,
+  toast,
   writeScope,
 } from "@operonstudio/ui";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Navigate, useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
 import { CONSOLE_URLS } from "#/common/products";
+import { agentsQuery } from "../agents/api";
 import { environmentsQuery, type Project, projectsQuery } from "../api";
 import { OpenGuide } from "../ask/guide";
 import { logStyle, turnStyle } from "../ask/style";
 import { Page } from "../page";
 import { productsOf } from "../products";
 import { useCan, useScope } from "../scope";
+import { GiveToAgent } from "../start/agent";
 import { useStart, useStartGuide } from "../start/hook";
 import * as classes from "../style";
 
@@ -26,6 +29,7 @@ export const StudioStart = () => {
   const { workspaceId } = useScope();
   const can = useCan();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const projects = useQuery(projectsQuery(workspaceId));
   const { start, save } = useStart();
   const guide = useStartGuide();
@@ -54,6 +58,15 @@ export const StudioStart = () => {
   if (!can(isFirst ? "owner" : "editor"))
     return <Navigate to="/studio" replace />;
 
+  const giveToAgent = async () => {
+    try {
+      const { now } = await queryClient.fetchQuery(agentsQuery(workspaceId));
+      save({ agentSince: now });
+    } catch {
+      toast.error("The prompt did not load. Try again.");
+    }
+  };
+
   const made = projects.data.find(({ id }) => id === start.madeId);
   const leave = () => {
     save({ isSkipped: true });
@@ -64,7 +77,7 @@ export const StudioStart = () => {
     <Page
       title="Set up a project"
       actions={
-        (start.draft || made) && (
+        (start.draft || made || start.agentSince) && (
           <Button size="sm" variant="outline" onClick={() => save({})}>
             {made ? "Set up another" : "Start again"}
           </Button>
@@ -80,8 +93,10 @@ export const StudioStart = () => {
         )
       }
     >
-      <div {...logStyle}>
-        {start.draft ? (
+      <div {...(start.agentSince ? classes.sectionStyle : logStyle)}>
+        {start.agentSince ? (
+          <GiveToAgent since={start.agentSince} onDone={leave} />
+        ) : start.draft ? (
           <section {...turnStyle}>
             <OpenGuide guide={guide} composer={composer} />
           </section>
@@ -106,6 +121,21 @@ export const StudioStart = () => {
                     <p {...classes.lineStyle}>
                       Answer four short questions. You see everything before it
                       is made.
+                    </p>
+                  </div>
+                </Card>
+              </button>
+              <button
+                type="button"
+                onClick={giveToAgent}
+                {...classes.choiceStyle}
+              >
+                <Card interactive shadow="sm" padding="md">
+                  <div {...classes.productBodyStyle}>
+                    <h3 {...classes.productNameStyle}>Give it to my agent</h3>
+                    <p {...classes.lineStyle}>
+                      Copy one prompt into Claude Code, Cursor or another agent.
+                      It asks before it builds, and you watch it here.
                     </p>
                   </div>
                 </Card>
