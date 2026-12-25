@@ -7,7 +7,7 @@ export const STEP = {
   copy: 1,
   audience: 2,
   ready: 3,
-  approving: 4,
+  promoting: 4,
   live: 5,
 } as const;
 
@@ -17,7 +17,7 @@ const TIMELINE = [
   [2300, STEP.copy],
   [2750, STEP.audience],
   [3200, STEP.ready],
-  [4700, STEP.approving],
+  [4700, STEP.promoting],
   [4950, STEP.live],
 ] as const;
 
@@ -26,8 +26,8 @@ const prefersReducedMotion = () =>
 
 /**
  * Plays the change once after the page settles, and again on Replay. With
- * Reduce Motion on nothing plays: the finished change is shown, and Approve
- * and Undo still work.
+ * Reduce Motion on nothing plays: the finished change is shown, and Promote
+ * and Restore still work.
  */
 export const useHeroDemo = () => {
   const [step, setStep] = useState<number>(STEP.live);
@@ -65,7 +65,7 @@ export const useHeroDemo = () => {
 
   const isLive = step >= STEP.live;
 
-  const approveOrUndo = () => {
+  const promoteOrRestore = () => {
     if (step < STEP.ready) return;
     stop();
     setTyped(REQUEST.length);
@@ -77,6 +77,6 @@ export const useHeroDemo = () => {
     isLive,
     request: REQUEST.slice(0, typed),
     play,
-    approveOrUndo,
+    promoteOrRestore,
   };
 };

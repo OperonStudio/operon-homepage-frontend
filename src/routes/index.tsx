@@ -7,7 +7,7 @@ export const Route = createFileRoute("/")({
     pageHead({
       title: "Operon: change your product while it’s running",
       description:
-        "Edit copy, targeting and tracking on your live product. See each change, approve it, and undo it without a release.",
+        "Edit copy and who sees it, count what people do, and go back to any version without a release.",
       path: "/",
     }),
   component: HomePage,

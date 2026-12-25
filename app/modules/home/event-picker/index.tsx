@@ -13,7 +13,6 @@ import {
   textStyle,
   wrapStyle,
 } from "../../site/style";
-import { VersionResults } from "../../site/version-results";
 import * as classes from "./style";
 
 export const EventPicker = () => (
@@ -21,8 +20,8 @@ export const EventPicker = () => (
     <div {...splitTextStyle}>
       <h2 {...headingStyle}>Point at a button. It counts from now on.</h2>
       <p {...textStyle}>
-        No tracking ticket. Pick the element on your live page, name it, and see
-        results for each version of your copy.
+        No tracking ticket. Pick the element on your live page, name it, and
+        watch the events arrive.
       </p>
       <div {...classes.linkStyle}>
         <Link to="/analytics" {...merge(linkButtonStyle, linkButtonQuietStyle)}>
@@ -48,7 +47,6 @@ export const EventPicker = () => (
           <div {...classes.nameStyle}>arc_add_to_basket</div>
         </div>
       </div>
-      <VersionResults />
     </div>
   </section>
 );

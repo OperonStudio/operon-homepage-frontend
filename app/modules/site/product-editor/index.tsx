@@ -35,7 +35,7 @@ export const ProductEditor = ({ minHeight }: { minHeight: number }) => {
       }
     >
       <div {...classes.tabsStyle} aria-hidden="true">
-        {["Variants", "Rules", "Versions", "Results"].map((tab) => (
+        {["Variants", "Rules", "Versions", "Promote"].map((tab) => (
           <span
             key={tab}
             {...classes.tabStyle}

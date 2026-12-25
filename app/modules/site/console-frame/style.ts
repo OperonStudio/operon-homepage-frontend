@@ -107,16 +107,6 @@ export const pageItemStyle = css({
   },
 });
 
-export const itemCountStyle = css({
-  minWidth: "20px",
-  borderRadius: "var(--operon-radius-sm)",
-  backgroundColor: "var(--operon-color-accent)",
-  color: "var(--operon-color-text-inverse)",
-  fontSize: "12px",
-  lineHeight: "20px",
-  textAlign: "center",
-});
-
 export const pageCountStyle = css({
   fontSize: "13px",
   fontWeight: 400,
@@ -170,12 +160,4 @@ export const drawnButtonStyle = css({
   backgroundColor: "var(--operon-color-surface)",
   boxShadow: "var(--operon-shadow-xs)",
   whiteSpace: "nowrap",
-});
-
-export const drawnButtonInkStyle = css({
-  "&&": {
-    backgroundColor: "var(--operon-color-primary)",
-    color: "var(--operon-color-text-inverse)",
-    boxShadow: "none",
-  },
 });

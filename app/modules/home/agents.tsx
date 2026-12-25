@@ -24,8 +24,18 @@ const Allowed = () => (
 
 const TOOLS: Fact[] = [
   {
-    name: "read_project",
-    note: "Content, rules and events",
+    name: "get_workspace",
+    note: "What is there already",
+    lead: <Allowed />,
+  },
+  {
+    name: "save_collection",
+    note: "Content, in Development",
+    lead: <Allowed />,
+  },
+  {
+    name: "save_rule",
+    note: "Who sees it, in Development",
     lead: <Allowed />,
   },
   {
@@ -33,10 +43,8 @@ const TOOLS: Fact[] = [
     note: "What a visitor would see",
     lead: <Allowed />,
   },
-  { name: "propose_change", note: "A draft for an owner", lead: <Allowed /> },
-  { name: "get_results", note: "Counts for each version", lead: <Allowed /> },
   {
-    name: "publish_change",
+    name: "publish",
     note: "People only",
     lead: (
       <span {...refused}>
@@ -53,8 +61,9 @@ export const Agents = () => (
       <div {...splitTextStyle}>
         <h2 {...inkHeadingStyle}>Give agents the keyboard, not the switch.</h2>
         <p {...inkTextStyle}>
-          Connect Claude Code, or any MCP client. It can look, test and draft.
-          Publishing isn’t a permission you turn off. The tool doesn’t exist.
+          Connect Claude Code, or another MCP client. It can look, build and
+          test in Development. Publishing isn’t a permission you turn off. The
+          tool doesn’t exist.
         </p>
       </div>
       <FactList facts={TOOLS} />

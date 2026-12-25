@@ -1,7 +1,7 @@
 import { Button, OperonMark } from "@operonstudio/ui";
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
-import { ContentGlyph, EventGlyph, RuleGlyph } from "../../site/glyphs";
+import { ContentGlyph, PageGlyph, RuleGlyph } from "../../site/glyphs";
 import { Lamp } from "../../site/lamp";
 import { Status } from "../../site/status";
 import {
@@ -30,10 +30,10 @@ const PARTS = [
     Icon: RuleGlyph,
   },
   {
-    title: "Event",
-    before: "Not tracked",
-    after: "Counts add to basket",
-    Icon: EventGlyph,
+    title: "Version",
+    before: "14",
+    after: "15",
+    Icon: PageGlyph,
   },
 ];
 
@@ -48,7 +48,7 @@ const ChangeStatus = ({ step }: { step: number }) => {
   if (step >= STEP.ready) {
     return (
       <Status tone="ready" announce>
-        Ready to approve
+        Ready in Development
       </Status>
     );
   }
@@ -95,7 +95,7 @@ const Rings = () => {
 };
 
 export const Hero = () => {
-  const { step, isLive, request, play, approveOrUndo } = useHeroDemo();
+  const { step, isLive, request, play, promoteOrRestore } = useHeroDemo();
   const shop = isLive ? SHOP.after : SHOP.before;
   const [lamps, desks, basket] = shop.nav;
 
@@ -105,8 +105,8 @@ export const Hero = () => {
         <h1 {...classes.titleStyle}>Change your product while it’s running.</h1>
         <div {...classes.introStyle}>
           <p {...classes.introTextStyle}>
-            Your team and your agents edit copy, targeting and tracking on the
-            live product. You see it, approve it, and can undo it.
+            Edit copy and who sees it without a release. Your agents can build
+            in Development. You promote what you like, and can always go back.
           </p>
           <Link to="/register" {...linkButtonStyle}>
             Start for free
@@ -170,12 +170,12 @@ export const Hero = () => {
           <div {...classes.actionsStyle}>
             <Button
               {...merge(siteButtonStyle, classes.approveStyle)}
-              onClick={approveOrUndo}
+              onClick={promoteOrRestore}
               aria-disabled={step < STEP.ready}
               data-undo={isLive}
-              data-pressed={step === STEP.approving}
+              data-pressed={step === STEP.promoting}
             >
-              {isLive ? "Undo" : "Approve"}
+              {isLive ? "Restore 14" : "Promote"}
             </Button>
             <Button variant="outline" onClick={play} {...siteButtonQuietStyle}>
               Replay

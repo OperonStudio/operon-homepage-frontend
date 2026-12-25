@@ -1,5 +1,5 @@
 export const REQUEST =
-  "Give visitors in Spain 20% off the Arc lamp and count who buys";
+  "Give visitors in Spain 20% off the Arc lamp, and say it in Spanish";
 
 export const SHOP = {
   before: {

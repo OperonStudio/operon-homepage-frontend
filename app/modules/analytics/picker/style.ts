@@ -186,29 +186,3 @@ export const dayBarStyle = css({
   backgroundColor: "var(--operon-color-accent)",
   transition: "height .35s cubic-bezier(.2, .8, .2, 1)",
 });
-
-export const placeStyle = css({
-  display: "grid",
-  gridTemplateColumns: "76px minmax(0, 1fr) 48px",
-  alignItems: "center",
-  gap: "12px",
-  minHeight: "32px",
-});
-
-export const placeTrackStyle = css({
-  display: "flex",
-  height: "7px",
-  borderRadius: "var(--operon-radius-xs)",
-  overflow: "hidden",
-  backgroundColor: "var(--operon-color-border-subtle)",
-});
-
-export const placeBarStyle = css({
-  backgroundColor: "var(--operon-color-mark-strong)",
-  transition: "width .35s",
-});
-
-export const placeCountStyle = css({
-  textAlign: "right",
-  fontVariantNumeric: "tabular-nums",
-});

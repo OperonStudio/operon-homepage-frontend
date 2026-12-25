@@ -15,9 +15,9 @@ import {
 import * as classes from "./style";
 
 const CHECKS = [
-  "Fields match the schema",
-  "You can edit production",
-  "No other rule matches Spain",
+  "Visitor in Spain",
+  "Rule “Country is Spain” matches",
+  "They get the Spanish version",
 ];
 
 const row = (first: boolean) =>
@@ -48,14 +48,14 @@ export const ChangeSteps = () => (
         A release is a lot of ceremony for a price.
       </h2>
       <p {...textStyle}>
-        Operon treats copy, a rule and an event as one change. It is drafted,
-        checked and approved in one place, then it is simply on.
+        Operon keeps your copy, and the rules for who sees it, outside your
+        code. Change them in Development, promote them, and they are live.
       </p>
     </div>
     <div {...classes.stepsStyle}>
       <Step
-        title="It checks before you do"
-        text="Schema, permissions and rule clashes are tested while the draft is written."
+        title="Try it as any visitor"
+        text="Describe a visitor and see what they would get, and which rule decided it."
       >
         {CHECKS.map((check, i) => (
           <div key={check} {...row(i === 0)}>
@@ -67,14 +67,14 @@ export const ChangeSteps = () => (
         ))}
       </Step>
       <Step
-        title="One owner says yes"
-        text="Every part goes live together. If one part fails, none of it does."
+        title="A person makes it live"
+        text="Promoting copies the content and its rules together, exactly as you tested them."
       >
         <div {...classes.approvalStyle}>
           <Avatar fallback="MK" {...classes.personStyle} />
           <div {...classes.personTextStyle}>
-            <div {...classes.mediumStyle}>Mira approved</div>
-            <div {...mutedStyle}>Copy, rule and event</div>
+            <div {...classes.mediumStyle}>Mira promoted</div>
+            <div {...mutedStyle}>To Production</div>
           </div>
           <Status tone="live" withDot>
             Live
@@ -82,8 +82,8 @@ export const ChangeSteps = () => (
         </div>
       </Step>
       <Step
-        title="Undo puts it all back"
-        text="Each change is one version, so going back is one click and never a new release."
+        title="Go back in one click"
+        text="Every save is a version. Restoring an old one never needs a release."
       >
         <div {...merge(row(true), classes.mediumStyle)}>
           <Undo2 size={16} strokeWidth={2} />
@@ -95,7 +95,7 @@ export const ChangeSteps = () => (
         </div>
         <div {...merge(row(false), mutedStyle)}>
           <RuleGlyph />
-          Rule and event
+          Who sees it
         </div>
       </Step>
     </div>

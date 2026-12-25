@@ -31,7 +31,7 @@ import * as classes from "./style";
 const HISTORY = [
   {
     title: "Spain price and copy",
-    author: "Drafted by Claude Code, approved by Mira",
+    author: "Mira",
     live: true,
   },
   { title: "New description", author: "Devansh" },
@@ -44,13 +44,13 @@ const ENVIRONMENTS = [
     name: "Development",
     status: <Status tone="idle">Open</Status>,
     version: 18,
-    note: "Two drafts open",
+    note: "Where you and your agents build",
   },
   {
     name: "Staging",
     status: <Status tone="ready">Ready</Status>,
     version: 16,
-    note: "Waiting to be promoted",
+    note: "What you check next",
   },
   {
     name: "Production",

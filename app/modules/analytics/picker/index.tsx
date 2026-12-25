@@ -5,7 +5,7 @@ import { EventGlyph } from "../../site/glyphs";
 import { Lamp } from "../../site/lamp";
 import { Status } from "../../site/status";
 import { floatingCardStyle, merge, mutedStyle } from "../../site/style";
-import { DAYS, EVENTS, PLACES, type Target } from "./data";
+import { DAYS, EVENTS, type Target } from "./data";
 import * as classes from "./style";
 
 const count = (value: number) => value.toLocaleString("en-US");
@@ -13,10 +13,9 @@ const count = (value: number) => value.toLocaleString("en-US");
 /** Analytics with one live page open. Picking an element shows what it counted. */
 export const Picker = () => {
   const [picked, setPicked] = useState<Target>("buy");
-  const { event, when, byDay, byPlace } = EVENTS[picked];
+  const { event, when, byDay } = EVENTS[picked];
   const total = byDay.reduce((sum, value) => sum + value, 0);
   const busiestDay = Math.max(...byDay);
-  const topPlace = Math.max(...byPlace);
 
   const target = (key: Target, className: string, children: ReactNode) => (
     <button
@@ -96,22 +95,6 @@ export const Picker = () => {
                   style={{ height: Math.round((byDay[i] / busiestDay) * 100) }}
                 />
                 {day}
-              </div>
-            ))}
-          </div>
-          <div {...classes.ruledStyle}>
-            {PLACES.map((place, i) => (
-              <div key={place} {...classes.placeStyle}>
-                {place}
-                <span {...classes.placeTrackStyle}>
-                  <span
-                    {...classes.placeBarStyle}
-                    style={{
-                      width: `${Math.round((byPlace[i] / topPlace) * 100)}%`,
-                    }}
-                  />
-                </span>
-                <span {...classes.placeCountStyle}>{count(byPlace[i])}</span>
               </div>
             ))}
           </div>

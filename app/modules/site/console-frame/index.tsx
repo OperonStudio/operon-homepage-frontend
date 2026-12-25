@@ -7,23 +7,13 @@ import {
 } from "@operonstudio/icons";
 import { OperonMark } from "@operonstudio/ui";
 import type { ReactNode } from "react";
-import {
-  ChangesGlyph,
-  ContentGlyph,
-  EventGlyph,
-  PageGlyph,
-  ResultsGlyph,
-  RuleGlyph,
-} from "../glyphs";
-import { merge } from "../style";
+import { ContentGlyph, EventGlyph, PageGlyph, RuleGlyph } from "../glyphs";
 import * as classes from "./style";
 
 const NAV = [
-  { label: "Changes", Icon: ChangesGlyph, count: 2 },
   { label: "Content", Icon: ContentGlyph },
   { label: "Rules", Icon: RuleGlyph },
   { label: "Events", Icon: EventGlyph },
-  { label: "Results", Icon: ResultsGlyph },
 ];
 
 const PAGES = [
@@ -71,7 +61,7 @@ export const ConsoleFrame = ({
         <span {...classes.smallStyle}>Ctrl K</span>
       </div>
       <div {...classes.groupStyle}>
-        {NAV.map(({ label, Icon, count }) => (
+        {NAV.map(({ label, Icon }) => (
           <div
             key={label}
             {...classes.itemStyle}
@@ -79,7 +69,6 @@ export const ConsoleFrame = ({
           >
             <Icon />
             <span {...classes.growStyle}>{label}</span>
-            {count && <span {...classes.itemCountStyle}>{count}</span>}
           </div>
         ))}
       </div>
@@ -121,9 +110,6 @@ export const ConsoleFrame = ({
         <span {...classes.drawnButtonStyle}>
           Production
           <ChevronDown size={13} />
-        </span>
-        <span {...merge(classes.drawnButtonStyle, classes.drawnButtonInkStyle)}>
-          Propose change
         </span>
       </div>
       {children}
