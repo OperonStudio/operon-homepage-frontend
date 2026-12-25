@@ -95,7 +95,11 @@ export const StudioStart = () => {
     >
       <div {...(start.agentSince ? classes.sectionStyle : logStyle)}>
         {start.agentSince ? (
-          <GiveToAgent since={start.agentSince} onDone={leave} />
+          <GiveToAgent
+            since={start.agentSince}
+            onGuide={() => save({ draft: { answers: {} } })}
+            onDone={leave}
+          />
         ) : start.draft ? (
           <section {...turnStyle}>
             <OpenGuide guide={guide} composer={composer} />

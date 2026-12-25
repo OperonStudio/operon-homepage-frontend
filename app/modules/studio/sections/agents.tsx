@@ -62,9 +62,18 @@ export const StudioAgents = () => {
         <>
           {agents.data.connections.length === 0 ? (
             <EmptyState
-              title="No agent is connected"
-              description="Your own agent can set up a project here, step by step, while you watch."
+              title={
+                agents.data.url
+                  ? "No agent is connected"
+                  : "Connecting an agent is not available yet"
+              }
+              description={
+                agents.data.url
+                  ? "Your own agent can set up a project here, step by step, while you watch."
+                  : "It is not switched on here."
+              }
               action={
+                agents.data.url &&
                 can("editor") && (
                   <Link to="/studio/start" {...classes.linkStyle}>
                     Give a project to my agent

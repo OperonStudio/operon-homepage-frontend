@@ -28,7 +28,7 @@ export interface AgentAction {
 }
 
 export interface Agents {
-  /** The address an agent connects to. */
+  /** The address an agent connects to. Empty when that is not available. */
   url: string;
   /** The server's clock, to tell what happened after a page opened. */
   now: string;

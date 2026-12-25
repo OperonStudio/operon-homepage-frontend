@@ -3,6 +3,7 @@ import { Check } from "@operonstudio/icons";
 import {
   Button,
   CopyBlock,
+  EmptyState,
   ErrorState,
   LoadingRows,
   Panel,
@@ -23,11 +24,13 @@ const OFTEN = 4000;
 interface Props {
   /** When the prompt was first shown, by the server's clock. */
   since: string;
+  /** Sets the project up by questions instead. */
+  onGuide: () => void;
   onDone: () => void;
 }
 
 /** How to connect an agent, what to tell it, and how far it is. */
-export function GiveToAgent({ since, onDone }: Props) {
+export function GiveToAgent({ since, onGuide, onDone }: Props) {
   const { workspaceId } = useScope();
   const agents = useQuery({
     ...agentsQuery(workspaceId),
@@ -44,6 +47,16 @@ export function GiveToAgent({ since, onDone }: Props) {
       />
     ) : (
       <LoadingRows />
+    );
+  }
+
+  if (!agents.data.url) {
+    return (
+      <EmptyState
+        title="Connecting an agent is not available yet"
+        description="It is not switched on here. You can set the project up yourself now, and connect an agent later."
+        action={<Button onClick={onGuide}>Set it up with me</Button>}
+      />
     );
   }
 
@@ -82,7 +95,7 @@ function Progress({
   agents,
   since,
   onDone,
-}: Props & {
+}: Omit<Props, "onGuide"> & {
   agents: Agents;
 }) {
   const { user } = useAuth();
