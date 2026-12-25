@@ -11,10 +11,10 @@ import {
   PRODUCTS,
 } from "@operonstudio/ui";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, Navigate } from "@tanstack/react-router";
 import { useRef } from "react";
 import { CONSOLE_URLS } from "#/common/products";
-import { type Project, projectsQuery } from "../api";
+import { membersQuery, type Project, projectsQuery } from "../api";
 import { Conversation } from "../ask";
 import { History } from "../ask/history";
 import { useAsk } from "../ask/hook";
@@ -22,6 +22,7 @@ import { Page } from "../page";
 import { uses } from "../products";
 import { ProjectLinks } from "../project-links";
 import { useCan, useScope } from "../scope";
+import { useStart } from "../start/hook";
 import * as classes from "../style";
 
 const SHOWN = 5;
@@ -29,12 +30,24 @@ const SHOWN = 5;
 /** The products, their projects, past chats, and a box to start a new one. */
 export const StudioOverview = () => {
   const { workspaceId } = useScope();
-  const canCreate = useCan()("editor");
+  const can = useCan();
+  const canCreate = can("editor");
+  const { start } = useStart();
   const projects = useQuery(projectsQuery(workspaceId));
   const ask = useAsk();
   const { turns, searching, isAsking } = ask;
   const isChatting = turns.length > 0 || searching !== undefined;
   const composer = useRef<HTMLTextAreaElement>(null);
+
+  const isEmpty = projects.data?.length === 0;
+  if (isEmpty && !can.isPending && !start.isSkipped && !isChatting) {
+    if (can("owner")) return <Navigate to="/studio/start" replace />;
+    return (
+      <Page title="Overview">
+        <NothingYet />
+      </Page>
+    );
+  }
 
   return (
     <Page
@@ -118,6 +131,7 @@ export const StudioOverview = () => {
         <Conversation
           turns={turns}
           searching={searching}
+          flows={ask.flows}
           guide={ask.guide}
           isAsking={isAsking}
           composer={composer}
@@ -140,18 +154,17 @@ function Projects({
   projects: Project[];
   canCreate: boolean;
 }) {
+  const setUp = canCreate && (
+    <Link to="/studio/start" {...classes.linkStyle}>
+      Set up a new project
+    </Link>
+  );
   if (projects.length === 0) {
     return (
       <EmptyState
         title="No projects yet"
         description="A project is one site or app. Its content, rules and events live in it."
-        action={
-          canCreate && (
-            <Link to="/studio/projects" style={{ textDecoration: "none" }}>
-              <Button>Go to projects</Button>
-            </Link>
-          )
-        }
+        action={setUp}
       />
     );
   }
@@ -160,9 +173,12 @@ function Projects({
     <Panel
       title="Projects"
       action={
-        <Link to="/studio/projects" {...classes.linkStyle}>
-          All projects
-        </Link>
+        <span {...classes.linksStyle}>
+          {setUp}
+          <Link to="/studio/projects" {...classes.linkStyle}>
+            All projects
+          </Link>
+        </span>
       }
     >
       {projects.slice(0, SHOWN).map((project) => (
@@ -173,5 +189,18 @@ function Projects({
         />
       ))}
     </Panel>
+  );
+}
+
+/** For everybody but the owner, who is the one to set the workspace up. */
+function NothingYet() {
+  const { workspaceId } = useScope();
+  const members = useQuery(membersQuery(workspaceId));
+  const owner = members.data?.find(({ role }) => role === "owner");
+  return (
+    <EmptyState
+      title="Nothing is set up here yet"
+      description={`${owner?.name || owner?.email || "The owner of this workspace"} can make the first project. It shows here once it is made.`}
+    />
   );
 }

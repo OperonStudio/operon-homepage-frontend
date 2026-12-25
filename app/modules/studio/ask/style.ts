@@ -62,10 +62,18 @@ export const optionsStyle = css({
   },
 });
 
+export const manyStyle = css({
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "flex-start",
+  gap: "12px",
+  width: "100%",
+});
+
 export const answerStyle = css({
   display: "block",
   // Leaves room for the label on a phone.
-  maxWidth: "42vw",
+  maxWidth: "34vw",
   whiteSpace: "normal",
   overflowWrap: "anywhere",
   textAlign: "right",

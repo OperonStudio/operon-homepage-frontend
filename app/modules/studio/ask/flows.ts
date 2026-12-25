@@ -34,6 +34,10 @@ export interface Question {
   ask: (answers: Answers, given: Answers) => string | Promise<string>;
   /** What there is to choose from. Without it the answer is typed. */
   options?: (answers: Answers) => Promise<Option[] | undefined>;
+  /** Any number of the options, and others that are typed. */
+  many?: boolean;
+  /** Buttons beside an answer that is typed. */
+  shortcuts?: Option[];
   /** Said when there is nothing to choose from. */
   empty?: string;
   /**
@@ -57,7 +61,7 @@ export interface Flow {
   title: string;
   questions: Question[];
   /** What confirming does, when the button does not say enough. */
-  note?: (answers: Answers) => string;
+  note?: (answers: Answers) => string | undefined | Promise<string | undefined>;
   /** Makes it. The server validates and checks the role. */
   create: (answers: Answers) => Promise<Reply>;
   failed: string;
@@ -68,15 +72,23 @@ export interface Step {
   answers: Answers;
   /** What to ask now. Absent when there is only the summary left. */
   question?: Question;
+  /** The question as it is asked, or what confirming does. */
   line?: string;
   options?: Option[];
   /** Why what was said already does not answer it. */
   problem?: string;
 }
 
+/** Several values as one answer, and back. */
+export const manyOf = (values: string[]): Option => ({
+  value: values.join("\n"),
+  label: new Intl.ListFormat("en").format(values),
+});
+export const valuesOf = (answer?: Option) => answer?.value.split("\n") ?? [];
+
 /** Walks the questions to the first one that still needs an answer. */
 export async function nextStep(
-  { questions }: Pick<Flow, "questions">,
+  { questions, note }: Pick<Flow, "questions" | "note">,
   given: Answers,
   editing?: string,
 ): Promise<Step> {
@@ -85,9 +97,11 @@ export async function nextStep(
     const { key, preset, read } = question;
     const options = await question.options?.(answers);
     const value = given[key]?.value ?? (await preset?.(answers, given));
-    const answer = options
-      ? options.find((option) => option.value === value)
-      : value && (read ? await read(value, answers) : { value, label: value });
+    const answer =
+      options && !question.many
+        ? options.find((option) => option.value === value)
+        : value &&
+          (read ? await read(value, answers) : { value, label: value });
     const isRead = answer && typeof answer !== "string";
     if (!isRead || key === editing) {
       const line = await question.ask(answers, given);
@@ -96,7 +110,7 @@ export async function nextStep(
     }
     answers[key] = answer;
   }
-  return { answers };
+  return { answers, line: await note?.(answers) };
 }
 
 /** A typed answer, or the reason it cannot be used. */
@@ -105,7 +119,7 @@ export async function readAnswer(
   text: string,
 ): Promise<Option | string> {
   const said = text.trim();
-  if (!options) {
+  if (!options || question?.many) {
     return (
       (await question?.read?.(said, answers)) ?? { value: said, label: said }
     );
@@ -124,7 +138,29 @@ export async function readAnswer(
 
 const ALL = "all";
 
-interface FlowContext {
+/** Which consoles list the project. */
+export const productsQuestion: Question = {
+  key: "products",
+  label: "Used in",
+  ask: () => "What will you use it for?",
+  options: async () => [
+    {
+      value: ALL,
+      label: PRODUCTS.map(({ label }) => label).join(" and "),
+    },
+    ...PRODUCTS.map(({ value, label, description }) => ({
+      value,
+      label: `${label}: ${description.toLowerCase()}`,
+    })),
+  ],
+};
+
+export const productsIn = ({ products }: Answers): string[] =>
+  products.value === ALL
+    ? PRODUCTS.map(({ value }) => value)
+    : [products.value];
+
+export interface FlowContext {
   queryClient: QueryClient;
   workspaceId: string;
   environmentId: string;
@@ -181,29 +217,12 @@ export function flowsFor({
           label: "Name",
           ask: () => "What should the project be called?",
         },
-        {
-          key: "products",
-          label: "Used in",
-          ask: () => "What will you use it for?",
-          options: async () => [
-            {
-              value: ALL,
-              label: PRODUCTS.map(({ label }) => label).join(" and "),
-            },
-            ...PRODUCTS.map(({ value, label, description }) => ({
-              value,
-              label: `${label}: ${description.toLowerCase()}`,
-            })),
-          ],
-        },
+        productsQuestion,
       ],
-      create: async ({ name, products }) => {
+      create: async (answers) => {
         const project = await createProject(workspaceId, {
-          name: name.value,
-          products:
-            products.value === ALL
-              ? PRODUCTS.map(({ value }) => value)
-              : [products.value],
+          name: answers.name.value,
+          products: productsIn(answers),
         });
         queryClient.invalidateQueries({
           queryKey: platformKeys.projects(workspaceId),

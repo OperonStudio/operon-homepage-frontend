@@ -20,6 +20,12 @@ export const inlineStyle = css({
   gap: "8px",
 });
 
+export const linksStyle = css({
+  display: "inline-flex",
+  flexWrap: "wrap",
+  gap: "4px 14px",
+});
+
 export const pinnedLinkStyle = css({
   display: "inline-flex",
   alignItems: "center",
@@ -50,6 +56,29 @@ export const productStyle = css({
   borderRadius: "var(--operon-radius-lg)",
   color: "inherit",
   textDecoration: "none",
+});
+
+/** A choice that is a card. */
+export const choiceStyle = css({
+  display: "grid",
+  padding: 0,
+  border: "none",
+  borderRadius: "var(--operon-radius-lg)",
+  background: "none",
+  color: "inherit",
+  font: "inherit",
+  textAlign: "left",
+  cursor: "pointer",
+});
+
+/** A name with one plain line on what it is. */
+export const thingStyle = css({
+  display: "flex",
+  flexDirection: "column",
+  gap: "2px",
+  minWidth: 0,
+  whiteSpace: "normal",
+  overflowWrap: "anywhere",
 });
 
 export const productBodyStyle = css({

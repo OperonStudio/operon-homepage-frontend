@@ -3,15 +3,17 @@ import { Link } from "@tanstack/react-router";
 import { type RefObject, useEffect, useState } from "react";
 import { linkStyle, mutedStyle } from "../style";
 import type { Turn } from "./chats";
+import type { Flow, FlowKey } from "./flows";
 import { ClosedGuide, OpenGuide } from "./guide";
-import type { Guide } from "./hook";
 import type { Place, Reply } from "./reply";
 import * as classes from "./style";
+import type { Guide } from "./use-guide";
 
 interface ConversationProps {
   turns: Turn[];
   /** The question whose answer is being looked up. */
   searching?: string;
+  flows: Record<FlowKey, Flow>;
   guide: Guide;
   /** Whether the last turn is waiting for an answer. */
   isAsking: boolean;
@@ -22,6 +24,7 @@ interface ConversationProps {
 export const Conversation = ({
   turns,
   searching,
+  flows,
   guide,
   isAsking,
   composer,
@@ -40,9 +43,9 @@ export const Conversation = ({
           <h2 {...classes.questionStyle}>{question}</h2>
           {draft &&
             (isAsking && index === turns.length - 1 ? (
-              <OpenGuide draft={draft} guide={guide} composer={composer} />
+              <OpenGuide guide={guide} composer={composer} />
             ) : (
-              <ClosedGuide flow={guide.flows[draft.flow]} draft={draft} />
+              <ClosedGuide flow={flows[draft.flow]} draft={draft} />
             ))}
           {reply && <Answer reply={reply} />}
         </section>

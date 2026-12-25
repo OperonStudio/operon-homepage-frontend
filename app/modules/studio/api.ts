@@ -265,21 +265,30 @@ export const createWorkspaceMutation = mutationOptions({
     await apiClient.post<Workspace>(PlatformEndpoints.WORKSPACES, { name }),
 });
 
+export const createEnvironment = async (workspaceId: string, name: string) =>
+  await apiClient.post<Environment>(
+    PlatformEndpoints.ENVIRONMENTS(workspaceId),
+    { name },
+  );
+
 export const createEnvironmentMutation = (workspaceId: string) =>
   mutationOptions({
     mutationFn: async (name: string) =>
-      await apiClient.post<Environment>(
-        PlatformEndpoints.ENVIRONMENTS(workspaceId),
-        { name },
-      ),
+      await createEnvironment(workspaceId, name),
   });
+
+export const deleteEnvironment = async (
+  workspaceId: string,
+  environmentId: string,
+) =>
+  await apiClient.delete(
+    PlatformEndpoints.ENVIRONMENT(workspaceId, environmentId),
+  );
 
 export const deleteEnvironmentMutation = (workspaceId: string) =>
   mutationOptions({
     mutationFn: async (environmentId: string) =>
-      await apiClient.delete(
-        PlatformEndpoints.ENVIRONMENT(workspaceId, environmentId),
-      ),
+      await deleteEnvironment(workspaceId, environmentId),
   });
 
 export const createProject = async (

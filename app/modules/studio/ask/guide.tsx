@@ -1,17 +1,24 @@
 import {
   Alert,
   Button,
+  Checkbox,
   ErrorState,
   LoadingRows,
   Panel,
   PanelRow,
 } from "@operonstudio/ui";
-import { type RefObject, useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { mutedStyle } from "../style";
 import type { Draft } from "./chats";
-import type { Answers, Flow } from "./flows";
-import type { Guide } from "./hook";
+import {
+  type Answers,
+  type Flow,
+  manyOf,
+  type Option,
+  valuesOf,
+} from "./flows";
 import * as classes from "./style";
+import type { Guide } from "./use-guide";
 
 /** What was answered so far. With `onChange` each answer can be gone back to. */
 function Answered({
@@ -66,20 +73,17 @@ export function ClosedGuide({ flow, draft }: { flow: Flow; draft: Draft }) {
 
 /** One question at a time, then a summary to confirm, change or cancel. */
 export function OpenGuide({
-  draft,
   guide,
   composer,
 }: {
-  draft: Draft;
   guide: Guide;
   composer: RefObject<HTMLTextAreaElement | null>;
 }) {
-  const { step, problem, failure, isCreating } = guide;
-  const flow = guide.flows[draft.flow];
+  const { flow, draft, step, problem, failure, isCreating } = guide;
   const { question, line, options, answers = {} } = step.data ?? {};
-  const said = problem || failure || (!draft.editing && step.data?.problem);
+  const said = problem || failure || (!draft?.editing && step.data?.problem);
   const lineRef = useRef<HTMLParagraphElement>(null);
-  const at = step.data && `${question?.key ?? "summary"} ${draft.editing}`;
+  const at = step.data && `${question?.key ?? "summary"} ${draft?.editing}`;
 
   // A pressed button leaves the focus behind it. Somebody typing keeps theirs.
   useEffect(() => {
@@ -107,14 +111,14 @@ export function OpenGuide({
       </>
     );
   }
-  if (!step.data) return <LoadingRows rows={2} />;
+  if (!flow || !draft || !step.data) return <LoadingRows rows={2} />;
 
   return (
     <>
       <Answered
         flow={flow}
         answers={draft.editing ? { ...draft.answers, ...answers } : answers}
-        caption={question ? undefined : flow.note?.(answers)}
+        caption={question ? undefined : line}
         onChange={isCreating ? undefined : guide.change}
       />
       <p ref={lineRef} tabIndex={-1} {...classes.lineStyle}>
@@ -127,14 +131,23 @@ export function OpenGuide({
       {question && options?.length !== 0 && (
         <p {...classes.hintStyle}>
           {options
-            ? "Choose one, or type it below."
+            ? question.many
+              ? "Tick the ones you need, or type the whole list below."
+              : "Choose one, or type it below."
             : "Type your answer below."}
         </p>
       )}
       {said && <Alert variant="error">{said}</Alert>}
       <div {...classes.optionsStyle}>
-        {question ? (
-          options?.map((option) => (
+        {question?.many ? (
+          <ChooseMany
+            key={question.key}
+            options={options ?? []}
+            chosen={valuesOf(draft.answers[question.key])}
+            onDone={guide.answer}
+          />
+        ) : question ? (
+          (options ?? question.shortcuts)?.map((option) => (
             <Button
               key={option.value}
               variant="outline"
@@ -156,5 +169,50 @@ export function OpenGuide({
         {cancel}
       </div>
     </>
+  );
+}
+
+/** Several answers at once. What is already chosen starts ticked. */
+function ChooseMany({
+  options,
+  chosen,
+  onDone,
+}: {
+  options: Option[];
+  chosen: string[];
+  onDone: (answer: Option) => void;
+}) {
+  const all = [
+    ...options,
+    ...chosen
+      .filter((value) => !options.some((option) => option.value === value))
+      .map((value) => ({ value, label: value })),
+  ];
+  const [values, setValues] = useState(
+    chosen.length > 0 ? chosen : options.map(({ value }) => value),
+  );
+  return (
+    <div {...classes.manyStyle}>
+      {all.map(({ value, label }) => (
+        <Checkbox
+          key={value}
+          label={label}
+          checked={values.includes(value)}
+          onChange={() =>
+            setValues(
+              all
+                .map((option) => option.value)
+                .filter((one) => values.includes(one) !== (one === value)),
+            )
+          }
+        />
+      ))}
+      <Button
+        disabled={values.length === 0}
+        onClick={() => onDone(manyOf(values))}
+      >
+        Continue
+      </Button>
+    </div>
   );
 }

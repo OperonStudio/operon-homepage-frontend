@@ -78,10 +78,18 @@ const RANK: Record<Role, number> = { viewer: 1, editor: 2, owner: 3 };
 export function useCan() {
   const { workspaceId } = useScope();
   const { user } = useAuth();
-  const { data: members, isError } = useQuery(membersQuery(workspaceId));
+  const {
+    data: members,
+    isError,
+    isPending,
+  } = useQuery(membersQuery(workspaceId));
   const role = members?.find((member) => member.userId === user?.id)?.role;
-  return (needed: Role) =>
-    isError || (role !== undefined && RANK[role] >= RANK[needed]);
+  return Object.assign(
+    (needed: Role) =>
+      isError || (role !== undefined && RANK[role] >= RANK[needed]),
+    /** The role is not known yet, so nothing is allowed for now. */
+    { isPending },
+  );
 }
 
 export function useCreateWorkspace() {
