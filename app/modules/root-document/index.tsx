@@ -48,9 +48,7 @@ export const RootDocument = ({ children }: { children: React.ReactNode }) => {
             <RootLayout>{children}</RootLayout>
             {isDev && (
               <TanStackDevtools
-                config={{
-                  position: "bottom-left",
-                }}
+                config={{ position: "bottom-left", hideUntilHover: true }}
                 plugins={[
                   {
                     name: "TanStack Router",

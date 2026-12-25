@@ -4,16 +4,19 @@ import {
   Button,
   ConfirmModal,
   CopyValue,
+  createdAt,
   DataTable,
   EmptyState,
   ErrorState,
+  formatDateTime,
   LoadingRows,
   PromptModal,
   toast,
 } from "@operonstudio/ui";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
+  apiKeysQuery,
   deleteEnvironmentMutation,
   type Environment,
   platformKeys,
@@ -39,6 +42,11 @@ export const StudioEnvironments = () => {
       toast.success("Environment deleted");
     },
     onError: () => toast.error("The environment was not deleted. Try again."),
+  });
+
+  const rows = environments.data ?? [];
+  const keys = useQueries({
+    queries: rows.map(({ id }) => apiKeysQuery(workspaceId, id)),
   });
 
   const createButton = can("editor") && (
@@ -74,7 +82,7 @@ export const StudioEnvironments = () => {
       ) : (
         <DataTable
           label="Environments"
-          rows={environments.data}
+          rows={rows}
           rowKey={(environment) => environment.id}
           columns={[
             {
@@ -88,6 +96,20 @@ export const StudioEnvironments = () => {
                   )}
                 </span>
               ),
+            },
+            {
+              key: "keys",
+              header: "API keys",
+              cell: (environment) =>
+                keys[rows.indexOf(environment)]?.data?.reduce(
+                  (sum, project) => sum + project.keys.length,
+                  0,
+                ),
+            },
+            {
+              key: "created",
+              header: "Created",
+              cell: (environment) => formatDateTime(createdAt(environment)),
             },
             {
               key: "id",

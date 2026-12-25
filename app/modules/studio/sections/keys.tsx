@@ -5,9 +5,10 @@ import {
   ConfirmModal,
   CopyValue,
   DataTable,
+  distinctNames,
   EmptyState,
   ErrorState,
-  formatDate,
+  formatDateTime,
   LoadingRows,
   Modal,
   toast,
@@ -60,6 +61,7 @@ export const StudioKeys = () => {
     onError: () => toast.error("The key was not revoked. Try again."),
   });
 
+  const names = distinctNames(groups.data ?? []);
   // One row per key. A project holds two while a new one is rolled out, and
   // each needs its own Revoke.
   const rows = groups.data?.flatMap((project): KeyRow[] =>
@@ -71,7 +73,7 @@ export const StudioKeys = () => {
   return (
     <Page
       title="API keys"
-      intro="Your site uses a key to read what a project publishes in one environment. To change a key, make a second one, put it in your site, then revoke the first."
+      intro="Your site sends a key to read what a project publishes in one environment."
     >
       {groups.isError ? (
         <ErrorState
@@ -101,7 +103,7 @@ export const StudioKeys = () => {
             {
               key: "project",
               header: "Project",
-              cell: ({ project }) => project.name,
+              cell: ({ project }) => names[project.id],
             },
             {
               key: "key",
@@ -116,7 +118,7 @@ export const StudioKeys = () => {
             {
               key: "created",
               header: "Created",
-              cell: ({ key }) => key && formatDate(key.createdAt),
+              cell: ({ key }) => key && formatDateTime(key.createdAt),
             },
             {
               key: "actions",
@@ -169,7 +171,8 @@ export const StudioKeys = () => {
         {minted && (
           <div {...classes.formStyle}>
             <Alert variant="warning">
-              This is the only time the key is shown.
+              This is the only time the key is shown. An older key keeps working
+              until you revoke it.
             </Alert>
             <CopyValue value={minted.plaintextValue} label="key" />
           </div>

@@ -5,10 +5,13 @@ import {
   Chip,
   ConfirmModal,
   CopyValue,
+  createdAt,
   DataTable,
   EmptyState,
   ErrorState,
+  errorText,
   Field,
+  formatDateTime,
   Input,
   LoadingRows,
   Modal,
@@ -48,7 +51,8 @@ export const StudioProjects = () => {
       setIsCreating(false);
       toast.success(`Project "${project.name}" created`);
     },
-    onError: () => toast.error("The project was not created. Try again."),
+    onError: (err) =>
+      toast.error(errorText(err, "The project was not created. Try again.")),
   });
   const update = useMutation({
     ...updateProjectProductsMutation(workspaceId),
@@ -77,7 +81,7 @@ export const StudioProjects = () => {
   return (
     <Page
       title="Projects"
-      intro="One for each site or app. A project spans every environment."
+      intro="One project for each site or app, shared by every environment."
       actions={projects.data?.length ? createButton : null}
     >
       {projects.isError ? (
@@ -103,6 +107,11 @@ export const StudioProjects = () => {
               key: "name",
               header: "Name",
               cell: (project) => project.name,
+            },
+            {
+              key: "created",
+              header: "Created",
+              cell: (project) => formatDateTime(createdAt(project)),
             },
             {
               key: "id",

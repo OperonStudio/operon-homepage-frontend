@@ -1,6 +1,7 @@
 import {
   Avatar,
   Button,
+  distinctNames,
   EmptyState,
   ErrorState,
   LoadingRows,
@@ -69,6 +70,7 @@ export const StudioOverview = () => {
     }
 
     const keyCount = keys.data?.reduce((sum, p) => sum + p.keys.length, 0);
+    const names = distinctNames(projects.data);
     const invited = invitations.data?.length ?? 0;
     return (
       <>
@@ -101,7 +103,7 @@ export const StudioOverview = () => {
             {projects.data.slice(0, SHOWN).map((project) => (
               <PanelRow
                 key={project.id}
-                label={project.name}
+                label={names[project.id]}
                 value={<ProjectLinks project={project} />}
               />
             ))}

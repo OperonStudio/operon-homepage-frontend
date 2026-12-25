@@ -1,5 +1,6 @@
 import { useAuth } from "@operonstudio/auth";
 import {
+  errorText,
   readScope,
   type ScopeLevel,
   subscribeToScope,
@@ -110,7 +111,10 @@ export function useCreateEnvironment() {
       writeScope("environment", environment.id);
       toast.success(`Environment "${environment.name}" created`);
     },
-    onError: () => toast.error("The environment was not created. Try again."),
+    onError: (err) =>
+      toast.error(
+        errorText(err, "The environment was not created. Try again."),
+      ),
   });
 }
 
