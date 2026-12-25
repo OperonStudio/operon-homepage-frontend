@@ -1,7 +1,8 @@
 import { Box, Button, Input } from "@operonstudio/ui";
 import { Link } from "@tanstack/react-router";
+import { merge, siteButtonStyle } from "../../site/style";
+import * as classes from "../style";
 import { useRegisterPage } from "./hook";
-import * as classes from "./style";
 
 export const RegisterPage = () => {
   const { form, loading, handleRegister, handleFormChange } = useRegisterPage();
@@ -9,13 +10,18 @@ export const RegisterPage = () => {
   return (
     <Box {...classes.authContainerStyle}>
       <Box {...classes.authCardStyle}>
-        <Box {...classes.authTitleStyle}>Create your account</Box>
+        <h1 {...classes.authTitleStyle}>Create your account</h1>
         <Box {...classes.authSubtitleStyle}>Start building with Operon</Box>
 
         <form onSubmit={handleRegister} {...classes.authFormStyle}>
           <Box {...classes.authFieldStyle}>
-            <Box {...classes.authLabelStyle}>Full name</Box>
+            <label htmlFor="name" {...classes.authLabelStyle}>
+              Full name
+            </label>
             <Input
+              id="name"
+              size="lg"
+              {...classes.authInputStyle}
               type="text"
               name="name"
               placeholder="Jane Doe"
@@ -26,8 +32,13 @@ export const RegisterPage = () => {
             />
           </Box>
           <Box {...classes.authFieldStyle}>
-            <Box {...classes.authLabelStyle}>Email</Box>
+            <label htmlFor="email" {...classes.authLabelStyle}>
+              Email
+            </label>
             <Input
+              id="email"
+              size="lg"
+              {...classes.authInputStyle}
               type="email"
               name="email"
               placeholder="name@company.com"
@@ -38,8 +49,13 @@ export const RegisterPage = () => {
             />
           </Box>
           <Box {...classes.authFieldStyle}>
-            <Box {...classes.authLabelStyle}>Password</Box>
+            <label htmlFor="password" {...classes.authLabelStyle}>
+              Password
+            </label>
             <Input
+              id="password"
+              size="lg"
+              {...classes.authInputStyle}
               type="password"
               name="password"
               placeholder="Enter Password"
@@ -55,7 +71,7 @@ export const RegisterPage = () => {
             fullWidth
             disabled={loading}
             aria-label="Create account"
-            style={{ marginTop: "4px" }}
+            {...merge(siteButtonStyle, classes.authSubmitStyle)}
           >
             {loading ? "Creating account…" : "Create account"}
           </Button>

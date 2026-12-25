@@ -17,6 +17,7 @@ import {
   ScopeSwitcher,
 } from "@operonstudio/ui";
 import { Link, useLocation } from "@tanstack/react-router";
+import { LoadingScreen } from "#/common/brand";
 import {
   ANALYTICS_URL,
   CODEBLOCKS_URL,
@@ -119,9 +120,7 @@ export const StudioShell = ({ children }: { children: React.ReactNode }) => {
   return (
     <RequireAuth
       homepageUrl=""
-      fallback={
-        <Box style={{ padding: 40, textAlign: "center" }}>Loading…</Box>
-      }
+      fallback={<LoadingScreen label="Opening Studio" />}
     >
       <AppShell
         productKey="homepage"

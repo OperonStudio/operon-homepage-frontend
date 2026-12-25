@@ -1,74 +1,59 @@
-import { Menu, X } from "@operonstudio/icons";
-import {
-  Box,
-  Button,
-  OperonLockup,
-} from "@operonstudio/ui";
+import { useAuth } from "@operonstudio/auth";
+import { Button } from "@operonstudio/ui";
 import { Link } from "@tanstack/react-router";
-import { DesktopAuthButtons } from "./components/desktop-auth";
-import { ProductsMegaMenu } from "./components/mega-menu";
-import { MobileDrawer } from "./components/mobile-drawer";
-import { mainNavLinks } from "./data";
-import { useSiteHeader } from "./hook";
+import { Logo } from "#/common/brand";
+import { linkButtonStyle, merge, wrapStyle } from "../../../site/style";
+import { NAV_LINKS } from "./data";
 import * as classes from "./style";
 
 export const SiteHeader = () => {
-  const {
-    isLoggedIn,
-    isMobileMenuOpen,
-    toggleMobileMenu,
-    closeMobileMenu,
-    handleLogout,
-  } = useSiteHeader();
+  const { isLoggedIn, logout } = useAuth();
 
   return (
-    <Box {...classes.headerStyle}>
-      <Box {...classes.headerLeftStyle}>
-        <Link to="/" {...classes.logoStyle} aria-label="Operon Homepage">
-          <OperonLockup height={26} />
+    <header {...classes.headerStyle}>
+      <div {...merge(wrapStyle, classes.rowStyle)}>
+        <Link to="/" aria-label="Operon home" {...classes.logoStyle}>
+          <Logo height={30} />
         </Link>
-
-        <nav aria-label="Main Navigation">
-          <ul {...classes.navListStyle}>
-            {/* Products Mega Menu with click toggle & click outside close */}
-            <ProductsMegaMenu />
-
-            {/* Navigation Links */}
-            {mainNavLinks.map((link) => (
-              <li key={link.label} {...classes.navItemStyle}>
-                <Link to={link.to} {...classes.navButtonLinkStyle}>
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <nav aria-label="Main" {...classes.navStyle}>
+          {NAV_LINKS.map(({ label, to, hash }) => (
+            <Link
+              key={label}
+              to={to}
+              hash={hash}
+              activeOptions={{ includeHash: true }}
+              {...classes.navLinkStyle}
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
-      </Box>
-
-      {/* Right Section: Search & Auth */}
-      <Box {...classes.headerRightStyle}>
-        <DesktopAuthButtons isLoggedIn={isLoggedIn} onLogout={handleLogout} />
-
-        {/* Mobile Menu Toggle Button */}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={toggleMobileMenu}
-          aria-label="Toggle mobile menu"
-          {...classes.mobileMenuToggleStyle}
-          style={{ padding: "6px", minWidth: "auto" }}
-        >
-          {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-        </Button>
-      </Box>
-
-      {/* Mobile Navigation Drawer */}
-      <MobileDrawer
-        isOpen={isMobileMenuOpen}
-        isLoggedIn={isLoggedIn}
-        onClose={closeMobileMenu}
-        onLogout={handleLogout}
-      />
-    </Box>
+        <div {...classes.accountStyle}>
+          {isLoggedIn ? (
+            <>
+              <Button
+                variant="link"
+                onClick={() => logout()}
+                {...classes.signOutStyle}
+              >
+                Sign out
+              </Button>
+              <Link to="/studio" {...linkButtonStyle}>
+                Open Studio
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="/login" {...classes.accountLinkStyle}>
+                Sign in
+              </Link>
+              <Link to="/register" {...linkButtonStyle}>
+                Start for free
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
   );
 };

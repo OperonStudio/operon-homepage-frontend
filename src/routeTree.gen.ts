@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as StudioRouteRouteImport } from './routes/studio/route'
+import { Route as AnalyticsIndexRouteImport } from './routes/analytics/index'
+import { Route as ComposeIndexRouteImport } from './routes/compose/index'
 import { Route as ForgotIndexRouteImport } from './routes/forgot/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as RegisterIndexRouteImport } from './routes/register/index'
@@ -28,6 +30,16 @@ const IndexRoute = IndexRouteImport.update({
 const StudioRouteRoute = StudioRouteRouteImport.update({
   id: '/studio',
   path: '/studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalyticsIndexRoute = AnalyticsIndexRouteImport.update({
+  id: '/analytics/',
+  path: '/analytics/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComposeIndexRoute = ComposeIndexRouteImport.update({
+  id: '/compose/',
+  path: '/compose/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotIndexRoute = ForgotIndexRouteImport.update({
@@ -74,6 +86,8 @@ const StudioTeamIndexRoute = StudioTeamIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/studio': typeof StudioRouteRouteWithChildren
+  '/analytics/': typeof AnalyticsIndexRoute
+  '/compose/': typeof ComposeIndexRoute
   '/forgot/': typeof ForgotIndexRoute
   '/login/': typeof LoginIndexRoute
   '/register/': typeof RegisterIndexRoute
@@ -85,6 +99,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/analytics': typeof AnalyticsIndexRoute
+  '/compose': typeof ComposeIndexRoute
   '/forgot': typeof ForgotIndexRoute
   '/login': typeof LoginIndexRoute
   '/register': typeof RegisterIndexRoute
@@ -98,6 +114,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/studio': typeof StudioRouteRouteWithChildren
+  '/analytics/': typeof AnalyticsIndexRoute
+  '/compose/': typeof ComposeIndexRoute
   '/forgot/': typeof ForgotIndexRoute
   '/login/': typeof LoginIndexRoute
   '/register/': typeof RegisterIndexRoute
@@ -112,6 +130,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/studio'
+    | '/analytics/'
+    | '/compose/'
     | '/forgot/'
     | '/login/'
     | '/register/'
@@ -123,6 +143,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/analytics'
+    | '/compose'
     | '/forgot'
     | '/login'
     | '/register'
@@ -135,6 +157,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/studio'
+    | '/analytics/'
+    | '/compose/'
     | '/forgot/'
     | '/login/'
     | '/register/'
@@ -148,6 +172,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   StudioRouteRoute: typeof StudioRouteRouteWithChildren
+  AnalyticsIndexRoute: typeof AnalyticsIndexRoute
+  ComposeIndexRoute: typeof ComposeIndexRoute
   ForgotIndexRoute: typeof ForgotIndexRoute
   LoginIndexRoute: typeof LoginIndexRoute
   RegisterIndexRoute: typeof RegisterIndexRoute
@@ -167,6 +193,20 @@ declare module '@tanstack/react-router' {
       path: '/studio'
       fullPath: '/studio'
       preLoaderRoute: typeof StudioRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analytics/': {
+      id: '/analytics/'
+      path: '/analytics'
+      fullPath: '/analytics/'
+      preLoaderRoute: typeof AnalyticsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compose/': {
+      id: '/compose/'
+      path: '/compose'
+      fullPath: '/compose/'
+      preLoaderRoute: typeof ComposeIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot/': {
@@ -251,6 +291,8 @@ const StudioRouteRouteWithChildren = StudioRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   StudioRouteRoute: StudioRouteRouteWithChildren,
+  AnalyticsIndexRoute: AnalyticsIndexRoute,
+  ComposeIndexRoute: ComposeIndexRoute,
   ForgotIndexRoute: ForgotIndexRoute,
   LoginIndexRoute: LoginIndexRoute,
   RegisterIndexRoute: RegisterIndexRoute,
