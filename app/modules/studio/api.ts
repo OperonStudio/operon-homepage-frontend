@@ -344,13 +344,15 @@ export const mintKeyMutation = (workspaceId: string) =>
     mutationFn: async ({
       projectId,
       environmentId,
+      name,
     }: {
       projectId: string;
       environmentId: string;
+      name: string;
     }) =>
       await apiClient.post<MintedKey>(
         PlatformEndpoints.MINT_KEY(workspaceId, projectId, environmentId),
-        {},
+        { name },
       ),
   });
 

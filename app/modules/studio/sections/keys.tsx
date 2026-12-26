@@ -8,9 +8,11 @@ import {
   distinctNames,
   EmptyState,
   ErrorState,
+  errorText,
   formatDateTime,
   LoadingRows,
   Modal,
+  PromptModal,
   toast,
 } from "@operonstudio/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -38,6 +40,7 @@ export const StudioKeys = () => {
   const queryClient = useQueryClient();
   const groups = useQuery(apiKeysQuery(workspaceId, environmentId));
   const [minted, setMinted] = useState<MintedKey | null>(null);
+  const [naming, setNaming] = useState<KeyRow["project"] | null>(null);
   const [revoking, setRevoking] = useState<KeyRow | null>(null);
 
   const refresh = () =>
@@ -50,7 +53,8 @@ export const StudioKeys = () => {
       refresh();
       setMinted(key);
     },
-    onError: () => toast.error("The key was not made. Try again."),
+    onError: (err) =>
+      toast.error(errorText(err, "The key was not made. Try again.")),
   });
   const revoke = useMutation({
     ...revokeKeyMutation(workspaceId),
@@ -106,6 +110,13 @@ export const StudioKeys = () => {
               cell: ({ project }) => names[project.id],
             },
             {
+              key: "name",
+              header: "Name",
+              cell: ({ key }) =>
+                key &&
+                (key.name || <span {...classes.mutedStyle}>No name</span>),
+            },
+            {
               key: "key",
               header: `Key in ${environment?.name}`,
               cell: ({ key }) =>
@@ -133,12 +144,7 @@ export const StudioKeys = () => {
                       startIcon={<Plus size={16} />}
                       disabled={mint.isPending}
                       aria-label={`Create a key for ${row.project.name}`}
-                      onClick={() =>
-                        mint.mutate({
-                          projectId: row.project.id,
-                          environmentId,
-                        })
-                      }
+                      onClick={() => setNaming(row.project)}
                     >
                       New key
                     </Button>
@@ -158,6 +164,22 @@ export const StudioKeys = () => {
           ]}
         />
       )}
+      <PromptModal
+        isOpen={naming !== null}
+        onClose={() => setNaming(null)}
+        onSubmit={(name) =>
+          naming &&
+          mint.mutate({
+            projectId: naming.id,
+            environmentId,
+            name: name.trim(),
+          })
+        }
+        title={`New key for ${naming?.name} in ${environment?.name}`}
+        message="Name it after where it will be used, so you know which one to revoke later."
+        placeholder="Website"
+        submitText="Create key"
+      />
       <Modal
         isOpen={minted !== null}
         onClose={() => setMinted(null)}
