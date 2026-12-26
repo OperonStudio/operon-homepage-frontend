@@ -154,8 +154,14 @@ function Projects({
   projects: Project[];
   canCreate: boolean;
 }) {
+  const { start, save } = useStart();
   const setUp = canCreate && (
-    <Link to="/studio/start" {...classes.linkStyle}>
+    <Link
+      to="/studio/start"
+      // A project that is already made is not the new one.
+      onClick={() => start.madeId && save({})}
+      {...classes.linkStyle}
+    >
       Set up a new project
     </Link>
   );

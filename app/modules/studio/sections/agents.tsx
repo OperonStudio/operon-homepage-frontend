@@ -10,7 +10,6 @@ import {
   toast,
 } from "@operonstudio/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   type AgentAction,
@@ -21,6 +20,7 @@ import {
 } from "../agents/api";
 import { Page } from "../page";
 import { useCan, useScope } from "../scope";
+import { useGiveToAgent } from "../start/hook";
 import * as classes from "../style";
 
 const KIND: Record<string, string> = {
@@ -39,6 +39,7 @@ export const StudioAgents = () => {
   const can = useCan();
   const queryClient = useQueryClient();
   const agents = useQuery(agentsQuery(workspaceId));
+  const giveToAgent = useGiveToAgent();
   const [ending, setEnding] = useState<Connection | null>(null);
   const disconnect = useMutation({
     ...disconnectMutation(workspaceId),
@@ -76,9 +77,9 @@ export const StudioAgents = () => {
               action={
                 agents.data.url &&
                 can("editor") && (
-                  <Link to="/studio/start" {...classes.linkStyle}>
+                  <Button onClick={giveToAgent}>
                     Give a project to my agent
-                  </Link>
+                  </Button>
                 )
               }
             />
