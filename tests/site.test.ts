@@ -17,6 +17,7 @@ import { DOCS, docPath } from "#/modules/docs/list";
 const PRIVATE = [
   "/login",
   "/forgot",
+  "/reset",
   "/connect",
   "/studio",
   "/studio/settings",

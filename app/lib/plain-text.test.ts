@@ -100,7 +100,9 @@ describe("for crawlers", () => {
   });
 
   it("does not block a page that says noindex", () => {
-    expect(robots()).not.toMatch(/Disallow: \/(studio|login|connect|forgot)/);
+    expect(robots()).not.toMatch(
+      /Disallow: \/(studio|login|connect|forgot|reset)/,
+    );
   });
 
   it("gives every page its own title and description", () => {

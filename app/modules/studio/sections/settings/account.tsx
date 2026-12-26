@@ -17,22 +17,31 @@ import {
   leavingQuery,
 } from "../../api";
 import * as classes from "../../style";
+import { ChangePassword } from "./password";
 
 export const Account = () => {
   const { user } = useAuth();
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [open, setOpen] = useState<"password" | "delete">();
+  const close = () => setOpen(undefined);
   return (
     <Panel title="Your account">
       <div {...classes.settingStyle}>
+        <p {...classes.mutedStyle}>You are signed in as {user?.email}.</p>
+        <Button variant="outline" onClick={() => setOpen("password")}>
+          Change password
+        </Button>
+      </div>
+      <div {...classes.settingStyle}>
         <p {...classes.mutedStyle}>
-          You are signed in as {user?.email}. Deleting your account also deletes
-          the workspaces that nobody else is in.
+          Deleting your account also deletes the workspaces that nobody else is
+          in.
         </p>
-        <Button variant="outline" onClick={() => setIsDeleting(true)}>
+        <Button variant="outline" onClick={() => setOpen("delete")}>
           Delete account
         </Button>
       </div>
-      {isDeleting && <DeleteAccount onClose={() => setIsDeleting(false)} />}
+      {open === "password" && <ChangePassword onClose={close} />}
+      {open === "delete" && <DeleteAccount onClose={close} />}
     </Panel>
   );
 };

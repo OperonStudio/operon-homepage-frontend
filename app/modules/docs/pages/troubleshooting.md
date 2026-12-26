@@ -59,4 +59,6 @@ Operon's services can go to sleep when nobody uses them, and the first request a
 
 ## I forgot my password
 
-Resetting a password is not available yet.
+Choose **Forgot password?** on the sign-in page. The email has a link that works once, for one hour. It is sent only if the address has an account, and the page does not tell you which. Look in spam if it does not come.
+
+The link signs out every browser you were signed in with.

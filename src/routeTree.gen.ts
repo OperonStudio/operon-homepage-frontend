@@ -20,6 +20,7 @@ import { Route as DocsSlugRouteImport } from './routes/docs/$slug'
 import { Route as ForgotIndexRouteImport } from './routes/forgot/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as RegisterIndexRouteImport } from './routes/register/index'
+import { Route as ResetIndexRouteImport } from './routes/reset/index'
 import { Route as StudioIndexRouteImport } from './routes/studio/index'
 import { Route as StudioAgentsIndexRouteImport } from './routes/studio/agents/index'
 import { Route as StudioEnvironmentsIndexRouteImport } from './routes/studio/environments/index'
@@ -85,6 +86,11 @@ const RegisterIndexRoute = RegisterIndexRouteImport.update({
   path: '/register/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetIndexRoute = ResetIndexRouteImport.update({
+  id: '/reset/',
+  path: '/reset/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudioIndexRoute = StudioIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/forgot/': typeof ForgotIndexRoute
   '/login/': typeof LoginIndexRoute
   '/register/': typeof RegisterIndexRoute
+  '/reset/': typeof ResetIndexRoute
   '/studio/': typeof StudioIndexRoute
   '/studio/agents/': typeof StudioAgentsIndexRoute
   '/studio/environments/': typeof StudioEnvironmentsIndexRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/forgot': typeof ForgotIndexRoute
   '/login': typeof LoginIndexRoute
   '/register': typeof RegisterIndexRoute
+  '/reset': typeof ResetIndexRoute
   '/studio': typeof StudioIndexRoute
   '/studio/agents': typeof StudioAgentsIndexRoute
   '/studio/environments': typeof StudioEnvironmentsIndexRoute
@@ -187,6 +195,7 @@ export interface FileRoutesById {
   '/forgot/': typeof ForgotIndexRoute
   '/login/': typeof LoginIndexRoute
   '/register/': typeof RegisterIndexRoute
+  '/reset/': typeof ResetIndexRoute
   '/studio/': typeof StudioIndexRoute
   '/studio/agents/': typeof StudioAgentsIndexRoute
   '/studio/environments/': typeof StudioEnvironmentsIndexRoute
@@ -211,6 +220,7 @@ export interface FileRouteTypes {
     | '/forgot/'
     | '/login/'
     | '/register/'
+    | '/reset/'
     | '/studio/'
     | '/studio/agents/'
     | '/studio/environments/'
@@ -232,6 +242,7 @@ export interface FileRouteTypes {
     | '/forgot'
     | '/login'
     | '/register'
+    | '/reset'
     | '/studio'
     | '/studio/agents'
     | '/studio/environments'
@@ -254,6 +265,7 @@ export interface FileRouteTypes {
     | '/forgot/'
     | '/login/'
     | '/register/'
+    | '/reset/'
     | '/studio/'
     | '/studio/agents/'
     | '/studio/environments/'
@@ -277,6 +289,7 @@ export interface RootRouteChildren {
   ForgotIndexRoute: typeof ForgotIndexRoute
   LoginIndexRoute: typeof LoginIndexRoute
   RegisterIndexRoute: typeof RegisterIndexRoute
+  ResetIndexRoute: typeof ResetIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -356,6 +369,13 @@ declare module '@tanstack/react-router' {
       path: '/register'
       fullPath: '/register/'
       preLoaderRoute: typeof RegisterIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset/': {
+      id: '/reset/'
+      path: '/reset'
+      fullPath: '/reset/'
+      preLoaderRoute: typeof ResetIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/studio/': {
@@ -464,6 +484,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotIndexRoute: ForgotIndexRoute,
   LoginIndexRoute: LoginIndexRoute,
   RegisterIndexRoute: RegisterIndexRoute,
+  ResetIndexRoute: ResetIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

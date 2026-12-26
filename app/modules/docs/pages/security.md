@@ -74,3 +74,5 @@ It happens at once and cannot be undone. Sites that use a deleted key stop recei
 ## Your account
 
 Passwords are stored as bcrypt hashes. A session is kept in cookies that end after 7 days without use.
+
+Change your password under [Settings](/studio/settings) in Studio. That signs out every other browser within a minute. Connected agents keep working until you disconnect them.
