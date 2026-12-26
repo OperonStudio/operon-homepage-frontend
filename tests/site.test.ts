@@ -14,7 +14,13 @@ import { DOCS, docPath } from "#/modules/docs/list";
  * copy, such as a preview.
  */
 
-const PRIVATE = ["/login", "/forgot", "/connect", "/studio"];
+const PRIVATE = [
+  "/login",
+  "/forgot",
+  "/connect",
+  "/studio",
+  "/studio/settings",
+];
 const SERVER = ".output/server/index.mjs";
 
 let base = process.env.SITE_TEST_URL?.replace(/\/$/, "") ?? "";
@@ -247,6 +253,7 @@ it.each([
   "/favicon.ico",
   "/apple-touch-icon.png",
   "/llms.txt",
+  "/.well-known/security.txt",
 ])("%s exists", async (path) => {
   expect((await fetch(base + path)).status).toBe(200);
 });

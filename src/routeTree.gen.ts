@@ -26,6 +26,7 @@ import { Route as StudioEnvironmentsIndexRouteImport } from './routes/studio/env
 import { Route as StudioKeysIndexRouteImport } from './routes/studio/keys/index'
 import { Route as StudioOpenIndexRouteImport } from './routes/studio/open/index'
 import { Route as StudioProjectsIndexRouteImport } from './routes/studio/projects/index'
+import { Route as StudioSettingsIndexRouteImport } from './routes/studio/settings/index'
 import { Route as StudioStartIndexRouteImport } from './routes/studio/start/index'
 import { Route as StudioTeamIndexRouteImport } from './routes/studio/team/index'
 
@@ -114,6 +115,11 @@ const StudioProjectsIndexRoute = StudioProjectsIndexRouteImport.update({
   path: '/projects/',
   getParentRoute: () => StudioRouteRoute,
 } as any)
+const StudioSettingsIndexRoute = StudioSettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => StudioRouteRoute,
+} as any)
 const StudioStartIndexRoute = StudioStartIndexRouteImport.update({
   id: '/start/',
   path: '/start/',
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/studio/keys/': typeof StudioKeysIndexRoute
   '/studio/open/': typeof StudioOpenIndexRoute
   '/studio/projects/': typeof StudioProjectsIndexRoute
+  '/studio/settings/': typeof StudioSettingsIndexRoute
   '/studio/start/': typeof StudioStartIndexRoute
   '/studio/team/': typeof StudioTeamIndexRoute
 }
@@ -163,6 +170,7 @@ export interface FileRoutesByTo {
   '/studio/keys': typeof StudioKeysIndexRoute
   '/studio/open': typeof StudioOpenIndexRoute
   '/studio/projects': typeof StudioProjectsIndexRoute
+  '/studio/settings': typeof StudioSettingsIndexRoute
   '/studio/start': typeof StudioStartIndexRoute
   '/studio/team': typeof StudioTeamIndexRoute
 }
@@ -185,6 +193,7 @@ export interface FileRoutesById {
   '/studio/keys/': typeof StudioKeysIndexRoute
   '/studio/open/': typeof StudioOpenIndexRoute
   '/studio/projects/': typeof StudioProjectsIndexRoute
+  '/studio/settings/': typeof StudioSettingsIndexRoute
   '/studio/start/': typeof StudioStartIndexRoute
   '/studio/team/': typeof StudioTeamIndexRoute
 }
@@ -208,6 +217,7 @@ export interface FileRouteTypes {
     | '/studio/keys/'
     | '/studio/open/'
     | '/studio/projects/'
+    | '/studio/settings/'
     | '/studio/start/'
     | '/studio/team/'
   fileRoutesByTo: FileRoutesByTo
@@ -228,6 +238,7 @@ export interface FileRouteTypes {
     | '/studio/keys'
     | '/studio/open'
     | '/studio/projects'
+    | '/studio/settings'
     | '/studio/start'
     | '/studio/team'
   id:
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/studio/keys/'
     | '/studio/open/'
     | '/studio/projects/'
+    | '/studio/settings/'
     | '/studio/start/'
     | '/studio/team/'
   fileRoutesById: FileRoutesById
@@ -388,6 +400,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioProjectsIndexRouteImport
       parentRoute: typeof StudioRouteRoute
     }
+    '/studio/settings/': {
+      id: '/studio/settings/'
+      path: '/settings'
+      fullPath: '/studio/settings/'
+      preLoaderRoute: typeof StudioSettingsIndexRouteImport
+      parentRoute: typeof StudioRouteRoute
+    }
     '/studio/start/': {
       id: '/studio/start/'
       path: '/start'
@@ -412,6 +431,7 @@ interface StudioRouteRouteChildren {
   StudioKeysIndexRoute: typeof StudioKeysIndexRoute
   StudioOpenIndexRoute: typeof StudioOpenIndexRoute
   StudioProjectsIndexRoute: typeof StudioProjectsIndexRoute
+  StudioSettingsIndexRoute: typeof StudioSettingsIndexRoute
   StudioStartIndexRoute: typeof StudioStartIndexRoute
   StudioTeamIndexRoute: typeof StudioTeamIndexRoute
 }
@@ -423,6 +443,7 @@ const StudioRouteRouteChildren: StudioRouteRouteChildren = {
   StudioKeysIndexRoute: StudioKeysIndexRoute,
   StudioOpenIndexRoute: StudioOpenIndexRoute,
   StudioProjectsIndexRoute: StudioProjectsIndexRoute,
+  StudioSettingsIndexRoute: StudioSettingsIndexRoute,
   StudioStartIndexRoute: StudioStartIndexRoute,
   StudioTeamIndexRoute: StudioTeamIndexRoute,
 }

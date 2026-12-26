@@ -161,7 +161,7 @@ export const StudioProjects = () => {
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && remove.mutate(deleting.id)}
         title={`Delete ${deleting?.name}?`}
-        message="Its content, rules and trackers go with it, in every environment. This cannot be undone."
+        message="Its content, rules, trackers and events are deleted, in every environment, and its API keys stop working. This cannot be undone."
         confirmText="Delete project"
         confirmPhrase={deleting?.name}
         isDestructive

@@ -30,7 +30,7 @@ This stops other websites. It does not stop a program outside a browser, which c
 | --- | --- |
 | Viewer | Look at everything in the workspace |
 | Editor | Also make, change and delete projects, content, rules and trackers, and add environments |
-| Owner | Also promote, restore an earlier version, delete environments, and manage keys, people and allowed sites |
+| Owner | Also promote, restore an earlier version, delete environments and the workspace, choose how long events are kept, and manage keys, people and allowed sites |
 
 Saving content in Production makes it live at once, and an editor can do that. Promote is for moving what you tested, not a lock on Production.
 
@@ -44,7 +44,9 @@ For each event: its name, the element's `data-operon-id`, how it was triggered, 
 
 The address includes everything after `?`. If your site puts an email address or a token there, it arrives with the event.
 
-The event record has no field for an IP address or a browser name. Events are kept until they are deleted. There is no automatic end date today.
+The event record has no field for an IP address or a browser name.
+
+An owner chooses how long events are kept, under [Settings](/studio/settings) in Studio: 30 days to 2 years, or for good. New workspaces start with 13 months. Older events are deleted by themselves.
 
 In the visitor's browser, the SDK uses `localStorage` and sets no cookies:
 
@@ -57,6 +59,17 @@ In the visitor's browser, the SDK uses `localStorage` and sets no cookies:
 Depending on where your visitors are, you may have to tell them or ask them first. The SDK does neither for you: call `init` after they agree.
 
 What you pass to `getContent` is used to choose a variant and is part of the request's address. Do not send names or email addresses.
+
+## Deleting
+
+| Delete | What goes |
+| --- | --- |
+| An environment | What every project has in it: content, trackers, events and keys |
+| A project | The same, in every environment |
+| A workspace | Everything in it, for everyone |
+| Your account | You, your agents' access, and the workspaces nobody else is in |
+
+It happens at once and cannot be undone. Sites that use a deleted key stop receiving content, and show their own words again.
 
 ## Your account
 

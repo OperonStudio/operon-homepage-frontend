@@ -11,6 +11,8 @@ import {
   plainText,
   prefersMarkdown,
   robots,
+  SECURITY_EXPIRES,
+  security,
   sitemap,
 } from "./plain-text";
 
@@ -49,6 +51,14 @@ describe("plainText", () => {
     const answer = get("/docs/sdk", "text/markdown");
     expect(answer?.headers.get("Vary")).toBe("Accept");
     expect(answer?.headers.get("Content-Location")).toBe("/docs/sdk.md");
+  });
+
+  // The standard ignores a file past its date, and asks for less than a year.
+  it("says where to report a security problem, and is not out of date", () => {
+    expect(security()).toContain("Contact: mailto:");
+    const left = new Date(SECURITY_EXPIRES).getTime() - Date.now();
+    expect(left).toBeGreaterThan(30 * 86_400_000);
+    expect(left).toBeLessThan(365 * 86_400_000);
   });
 
   it("sends no body for HEAD", () => {

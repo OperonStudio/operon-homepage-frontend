@@ -37,6 +37,17 @@ export const formStyle = css({
   gap: "16px",
 });
 
+/** What a button does beside the button, or above it on a phone. */
+export const settingStyle = css({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: "12px 24px",
+  paddingBottom: "10px",
+  "& > :first-child": { flex: "1 1 320px", maxWidth: "70ch", margin: 0 },
+});
+
 export const mutedStyle = css({ color: "var(--operon-color-text-muted)" });
 
 export const monoStyle = css({

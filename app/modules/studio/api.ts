@@ -19,6 +19,7 @@ export interface ProjectScope {
 }
 
 export const PlatformEndpoints = {
+  ACCOUNT: `${P}/account`,
   WORKSPACES: `${P}/workspaces`,
   WORKSPACE: (workspaceId: string) => `${P}/workspaces/${workspaceId}`,
   MEMBERS: (workspaceId: string) => `${P}/workspaces/${workspaceId}/members`,
@@ -51,6 +52,7 @@ export const PlatformEndpoints = {
 } as const;
 
 export const platformKeys = {
+  account: () => ["platform", "account"] as const,
   workspaces: () => ["platform", "workspaces"] as const,
   members: (workspaceId: string) =>
     ["platform", workspaceId, "members"] as const,
@@ -82,6 +84,15 @@ export interface Workspace {
   name: string;
   createdBy: string;
   createdAt: string;
+  /** Absent and 0 both mean events are kept for good. */
+  eventRetentionDays?: number;
+}
+
+/** What deleting the account does to one of the person's workspaces. */
+export interface LeavingWorkspace {
+  id: string;
+  name: string;
+  outcome: "deleted" | "left" | "blocked";
 }
 
 export interface Environment {
@@ -263,6 +274,39 @@ export const trackersQuery = (scope: ProjectScope) =>
 export const createWorkspaceMutation = mutationOptions({
   mutationFn: async (name: string) =>
     await apiClient.post<Workspace>(PlatformEndpoints.WORKSPACES, { name }),
+});
+
+export const updateWorkspaceMutation = (workspaceId: string) =>
+  mutationOptions({
+    mutationFn: async (input: { eventRetentionDays: number }) =>
+      await apiClient.patch<Workspace>(
+        PlatformEndpoints.WORKSPACE(workspaceId),
+        input,
+      ),
+  });
+
+export const deleteWorkspaceMutation = (workspaceId: string) =>
+  mutationOptions({
+    mutationFn: async () =>
+      await apiClient.delete(PlatformEndpoints.WORKSPACE(workspaceId)),
+  });
+
+/** Which workspaces go, and which are in the way, when the account is deleted. */
+export const leavingQuery = queryOptions({
+  queryKey: platformKeys.account(),
+  queryFn: async () =>
+    (
+      await apiClient.get<{ workspaces: LeavingWorkspace[] }>(
+        PlatformEndpoints.ACCOUNT,
+      )
+    ).workspaces,
+  // Somebody may have joined since, so ask each time the dialog opens.
+  gcTime: 0,
+});
+
+export const deleteAccountMutation = mutationOptions({
+  mutationFn: async (password: string) =>
+    await apiClient.delete(PlatformEndpoints.ACCOUNT).json({ password }),
 });
 
 export const createEnvironment = async (workspaceId: string, name: string) =>

@@ -55,6 +55,16 @@ ${DOCS.map(
 ).join("\n")}
 `;
 
+/** Where to report a security problem, in the form RFC 9116 asks for. */
+export const security = () => `Contact: mailto:devanshkg19@gmail.com
+Expires: ${SECURITY_EXPIRES}
+Preferred-Languages: en
+Canonical: ${absolute("/.well-known/security.txt")}
+`;
+
+/** Read the file again and move this on before the date, or it stops counting. */
+export const SECURITY_EXPIRES = "2027-12-01T00:00:00Z";
+
 /** True when the caller names Markdown and does not like HTML better. */
 export function prefersMarkdown(accept: string | null): boolean {
   const quality = (type: string) => {
@@ -79,6 +89,7 @@ const FILES: Record<string, [type: string, body: () => string]> = {
   "/robots.txt": ["text/plain", robots],
   "/sitemap.xml": ["application/xml", sitemap],
   "/llms.txt": ["text/plain", llms],
+  "/.well-known/security.txt": ["text/plain", security],
 };
 
 /** The answer for an address that is text, and nothing for one that is a page. */
