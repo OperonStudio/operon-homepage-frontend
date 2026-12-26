@@ -57,7 +57,7 @@ if (heading) heading.textContent = hero.title;
 
 Keep your own words as the fallback, so the page still reads well when Operon does not answer.
 
-Change the title in Compose, save, and reload. An answer may be reused for 30 seconds before a browser asks again.
+Change the title in Compose, choose **Publish**, and reload. An answer may be reused for 30 seconds before a browser asks again.
 
 ## 5. Count a click
 
