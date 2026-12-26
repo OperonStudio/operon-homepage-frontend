@@ -75,4 +75,4 @@ Open your site in a normal tab, click the button, and look at **Event log** in A
 
 1. In Compose, open the collection and choose **Promote** to copy it to Production. Only an owner can.
 2. Make a Production key in Studio and give it to your live site.
-3. In Analytics, switch to Production and add the trackers again. They are not copied between environments.
+3. In Analytics, open **Trackers** in Development and choose **Promote** to copy them to Production.

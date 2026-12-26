@@ -81,4 +81,4 @@ Operon tells every agent to propose a plan and wait. That is an instruction, and
 
 ## 5. Publish it yourself
 
-When you like what you see, open the collection in Compose and choose **Promote**. Trackers are not copied, so add those again in Production, and make a Production key for the live site.
+When you like what you see, open the collection in Compose and choose **Promote**. Do the same under **Trackers** in Analytics, and make a Production key for the live site. Only a person who owns the workspace can do this, not the agent.

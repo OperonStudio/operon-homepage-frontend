@@ -84,11 +84,6 @@ describe("docs", () => {
       if ("code" in block) expect(block.label).not.toBe("Code");
     }
   });
-
-  it("never says that trackers are promoted", () => {
-    const text = DOCS.map(({ slug }) => markdownOf(slug)).join("\n");
-    expect(text).not.toMatch(/promot\w* (the |your )?trackers/i);
-  });
 });
 
 describe("for crawlers", () => {

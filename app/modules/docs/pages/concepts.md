@@ -52,11 +52,11 @@ One time that a tracker fired, with the address of the page and any details you 
 
 ## Promote
 
-Copies a collection from one environment to another: all its variants and its own rules. The target gets a new version, so its history is kept. Only an owner can promote. You can compare the two environments first.
+Copies what you tested from one environment to another. You see what changes there first, and only an owner can do it. A connected agent cannot.
 
-These are **not** copied. Set them up in each environment:
+- **A collection**, in Compose: all its variants and its own rules. The target gets a new version, so its history is kept.
+- **Trackers**, in Analytics: the ones you choose. A tracker that is already there is replaced and keeps its count. Its old settings are not kept. One that is only in the target stays.
 
-- Trackers
-- API keys
+API keys are **not** copied. Make one in each environment.
 
 Rules set for a whole project, and context variables, are shared by every environment, so a change to them is live in all of them.

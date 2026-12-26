@@ -7,7 +7,7 @@ Check these in order.
 1. **An ad blocker.** Many block requests to analytics addresses. The console says `[Operon] Nothing came back from …`. Turn it off for your site and reload.
 2. **The key.** `[Operon] No apiKey, so nothing will be tracked.` means the variable is empty. In Vite its name has to start with `VITE_`, and in Next.js with `NEXT_PUBLIC_`. Restart your dev server after a change.
 3. **The environment.** A Development key sends events to Development. Look at the same environment in Analytics.
-4. **A tracker that is on.** Only active trackers send anything, and trackers are not copied between environments.
+4. **A tracker that is on.** Only active trackers send anything, and a tracker made in Development counts in Production only after an owner chose **Promote** under Trackers.
 5. **The attribute.** The element needs `data-operon-id` with exactly the tracker's value, and `uniqueId` in `init` has to be `"data-operon-id"`.
 6. **Your Content-Security-Policy.** If you send one, `connect-src` has to allow `https://analytics.operonstudio.tech`, and `https://operon-compose-backend.onrender.com` for content.
 7. **The visual editor.** A page inside a frame sends no events. Open it in its own tab.
