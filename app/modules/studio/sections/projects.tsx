@@ -35,7 +35,8 @@ import * as classes from "../style";
 
 export const StudioProjects = () => {
   const { workspaceId } = useScope();
-  const canEdit = useCan()("editor");
+  const can = useCan();
+  const canEdit = can("editor");
   const queryClient = useQueryClient();
   const projects = useQuery(projectsQuery(workspaceId));
   const [isCreating, setIsCreating] = useState(false);
@@ -141,7 +142,7 @@ export const StudioProjects = () => {
               header: "",
               align: "right",
               cell: (project) =>
-                canEdit && (
+                can("owner") && (
                   <Button
                     variant="ghost"
                     size="sm"
@@ -161,7 +162,7 @@ export const StudioProjects = () => {
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && remove.mutate(deleting.id)}
         title={`Delete ${deleting?.name}?`}
-        message="Its content, rules and trackers go with it, in every environment. This cannot be undone."
+        message="Its content, rules, trackers and events are deleted, in every environment, and its API keys stop working. This cannot be undone."
         confirmText="Delete project"
         confirmPhrase={deleting?.name}
         isDestructive

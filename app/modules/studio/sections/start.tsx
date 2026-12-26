@@ -6,14 +6,12 @@ import {
   LoadingRows,
   Panel,
   PanelRow,
-  toast,
   writeScope,
 } from "@operonstudio/ui";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Navigate, useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
 import { CONSOLE_URLS } from "#/common/products";
-import { agentsQuery } from "../agents/api";
 import { environmentsQuery, type Project, projectsQuery } from "../api";
 import { OpenGuide } from "../ask/guide";
 import { logStyle, turnStyle } from "../ask/style";
@@ -21,7 +19,7 @@ import { Page } from "../page";
 import { productsOf } from "../products";
 import { useCan, useScope } from "../scope";
 import { GiveToAgent } from "../start/agent";
-import { useStart, useStartGuide } from "../start/hook";
+import { useGiveToAgent, useStart, useStartGuide } from "../start/hook";
 import * as classes from "../style";
 
 /** Sets up a project: one question first, then the way that was chosen. */
@@ -29,9 +27,9 @@ export const StudioStart = () => {
   const { workspaceId } = useScope();
   const can = useCan();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const projects = useQuery(projectsQuery(workspaceId));
   const { start, save } = useStart();
+  const giveToAgent = useGiveToAgent();
   const guide = useStartGuide();
   const composer = useRef<HTMLTextAreaElement>(null);
 
@@ -57,15 +55,6 @@ export const StudioStart = () => {
   // The first project is the owner's to set up. Later ones need an editor.
   if (!can(isFirst ? "owner" : "editor"))
     return <Navigate to="/studio" replace />;
-
-  const giveToAgent = async () => {
-    try {
-      const { now } = await queryClient.fetchQuery(agentsQuery(workspaceId));
-      save({ agentSince: now });
-    } catch {
-      toast.error("The prompt did not load. Try again.");
-    }
-  };
 
   const made = projects.data.find(({ id }) => id === start.madeId);
   const leave = () => {

@@ -4,5 +4,8 @@ export const ENDPOINTS = {
     REGISTER: "/api/auth/register",
     REFRESH: "/api/auth/refresh",
     LOGOUT: "/api/auth/logout",
+    FORGOT: "/api/auth/forgot",
+    RESET: "/api/auth/reset",
+    PASSWORD: "/api/auth/password",
   },
 } as const;

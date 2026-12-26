@@ -91,3 +91,16 @@ export const authFooterStyle = css({
   color: "var(--operon-color-text-muted)",
   textAlign: "center",
 });
+
+export const authNoteStyle = css({
+  display: "block",
+  margin: 0,
+  lineHeight: 1.55,
+  overflowWrap: "anywhere",
+});
+
+export const authErrorStyle = css({
+  margin: 0,
+  fontSize: "14px",
+  color: "var(--operon-color-danger)",
+});

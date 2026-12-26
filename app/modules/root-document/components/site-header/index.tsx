@@ -15,14 +15,8 @@ export const SiteHeader = () => {
           <OperonLockup height={30} />
         </Link>
         <nav aria-label="Main" {...classes.navStyle}>
-          {NAV_LINKS.map(({ label, to, hash }) => (
-            <Link
-              key={label}
-              to={to}
-              hash={hash}
-              activeOptions={{ includeHash: true }}
-              {...classes.navLinkStyle}
-            >
+          {NAV_LINKS.map(({ label, to }) => (
+            <Link key={label} to={to} {...classes.navLinkStyle}>
               {label}
             </Link>
           ))}

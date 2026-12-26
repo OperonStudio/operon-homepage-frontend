@@ -168,26 +168,24 @@ export const ComposePage = () => (
         <h2 {...headingStyle}>Your code asks once.</h2>
         <p {...textStyle}>
           Send what you know about the visitor. Compose picks the version and
-          tells you which one it chose.
+          sends back its fields.
         </p>
       </div>
       <div {...splitPictureStyle}>
-        {/* ComposeClient in @operonstudio/request/compose. */}
+        {/* getContent in @operon-studio/sdk. */}
         <pre {...classes.codeStyle}>
           <Comment>
-            {"// one read per page, with the visitor's context"}
+            {"// one request, with what you know about the visitor"}
           </Comment>
           {`
-const { data, meta } = await compose.getWithMeta('arc-lamp', {
+const lamp = await getContent('arc-lamp', {
   country: 'ES',
 });
 
-data.title      `}
+lamp.title      `}
           <Value>{'// "La lámpara Arc"'}</Value>
-          {"\ndata.price      "}
+          {"\nlamp.price      "}
           <Value>{'// "95 €"'}</Value>
-          {"\nmeta.version    "}
-          <Value>{"// 15"}</Value>
         </pre>
       </div>
     </section>

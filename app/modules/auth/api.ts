@@ -38,3 +38,17 @@ export const registerApi = async (
 ): Promise<RegisterResponse> => {
   return await apiClient.post<RegisterResponse>(ENDPOINTS.AUTH.REGISTER, data);
 };
+
+/** The service refuses anything shorter. */
+export const MIN_PASSWORD = 8;
+
+export const forgotApi = async (data: { email: string }) =>
+  await apiClient.post(ENDPOINTS.AUTH.FORGOT, data);
+
+export const resetApi = async (data: { token: string; password: string }) =>
+  await apiClient.post(ENDPOINTS.AUTH.RESET, data);
+
+export const changePasswordApi = async (data: {
+  current: string;
+  password: string;
+}) => await apiClient.post(ENDPOINTS.AUTH.PASSWORD, data);

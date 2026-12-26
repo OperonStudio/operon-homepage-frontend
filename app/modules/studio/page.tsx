@@ -24,10 +24,19 @@ interface PageProps extends Pick<AppShellProps, "actions" | "children"> {
   intro?: string;
   /** Stays at the bottom of the screen, under the content. */
   dock?: ReactNode;
+  /** Shown even when there is no workspace yet. */
+  always?: ReactNode;
 }
 
 /** One Studio screen inside the shell every Operon console shares. */
-export const Page = ({ title, intro, actions, dock, children }: PageProps) => {
+export const Page = ({
+  title,
+  intro,
+  actions,
+  dock,
+  always,
+  children,
+}: PageProps) => {
   const { pathname } = useLocation();
   const { user, logout } = useAuth();
   const { workspaces } = useScope();
@@ -74,6 +83,7 @@ export const Page = ({ title, intro, actions, dock, children }: PageProps) => {
         ) : (
           <FirstWorkspace />
         )}
+        {always}
       </PageBody>
       {hasWorkspace && dock && (
         <div data-dock {...dockStyle}>

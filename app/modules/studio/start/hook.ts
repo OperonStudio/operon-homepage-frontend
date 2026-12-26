@@ -1,7 +1,9 @@
 import { useAuth } from "@operonstudio/auth";
 import { toast } from "@operonstudio/ui";
 import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
+import { agentsQuery } from "../agents/api";
 import type { Draft } from "../ask/chats";
 import { useGuide } from "../ask/use-guide";
 import { useScope } from "../scope";
@@ -41,6 +43,26 @@ export function useStart() {
     }
   };
   return { start, save };
+}
+
+/**
+ * Opens the page that hands a new project to an agent. It counts from now, so
+ * what an earlier setup made is not shown as this one's.
+ */
+export function useGiveToAgent() {
+  const { workspaceId } = useScope();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { save } = useStart();
+  return async () => {
+    try {
+      const { now } = await queryClient.fetchQuery(agentsQuery(workspaceId));
+      save({ agentSince: now });
+      navigate({ to: "/studio/start" });
+    } catch {
+      toast.error("The prompt did not load. Try again.");
+    }
+  };
 }
 
 export function useStartGuide() {
