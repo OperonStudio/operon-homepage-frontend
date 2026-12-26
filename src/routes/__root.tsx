@@ -4,6 +4,7 @@ import operonMorphCss from "@operonstudio/ui/dist/morphcss.css?url";
 import operonCss from "@operonstudio/ui/dist/style.css?url";
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext } from "@tanstack/react-router";
+import siteCss from "#/theme/site.css?url";
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -14,24 +15,16 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Operon - The Unified Cloud Platform" },
+      { title: "Operon" },
     ],
     links: [
-      { rel: "icon", type: "image/svg+xml", href: "/operon-mark.svg" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-      },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "preload", as: "style", href: operonCss },
       { rel: "preload", as: "style", href: operonMorphCss },
       { rel: "stylesheet", href: operonCss },
       { rel: "stylesheet", href: operonMorphCss },
+      { rel: "stylesheet", href: siteCss },
     ],
   }),
   shellComponent: RootDocument,

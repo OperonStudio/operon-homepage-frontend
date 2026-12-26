@@ -1,72 +1,48 @@
-import {
-  Box,
-  OperonLockup,
-} from "@operonstudio/ui";
+import { OperonLockup, OperonMark } from "@operonstudio/ui";
 import { Link } from "@tanstack/react-router";
-import { useHomePage } from "../../hook";
+import {
+  inkBandStyle,
+  linkButtonOnInkStyle,
+  linkButtonStyle,
+  merge,
+  wrapStyle,
+} from "../../../site/style";
+import { NAV_LINKS } from "../site-header/data";
 import * as classes from "./style";
 
-export const SiteFooter = () => {
-  const { footerData, error } = useHomePage();
-  const {
-    columns: footerColumns,
-    legalLinks: footerLegalLinks,
-    show: showFooter,
-    title: footerTitle,
-  } = footerData || {};
+/** Docs, pricing, status, privacy and terms join these when they have a page. */
+const FOOTER_LINKS = [...NAV_LINKS, { label: "Sign in", to: "/login" }];
 
-  if (!showFooter || error) return null;
-
-  return (
-    <footer {...classes.footerContainerStyle}>
-      <Box {...classes.footerInnerStyle}>
-        <Box {...classes.footerBrandColStyle}>
-          <Box {...classes.logoStyle}>
-            <OperonLockup height={24} />
-          </Box>
-
-          <Box
-            style={{
-              fontSize: "13px",
-              lineHeight: "1.6",
-              maxWidth: "320px",
-            }}
+/** `closing` adds the last call to action, on the same band as the footer. */
+export const SiteFooter = ({ closing }: { closing: boolean }) => (
+  <div {...merge(inkBandStyle, classes.bandStyle)}>
+    {closing && (
+      <>
+        <div {...classes.markStyle}>
+          <OperonMark size={620} />
+        </div>
+        <section {...merge(wrapStyle, classes.closingStyle)}>
+          <h2 {...classes.titleStyle}>
+            Make your next change without a release.
+          </h2>
+          <Link
+            to="/register"
+            {...merge(linkButtonStyle, linkButtonOnInkStyle)}
           >
-            {footerTitle}
-          </Box>
-        </Box>
-
-        {footerColumns?.map((column) => (
-          <Box key={column.title}>
-            <Box {...classes.footerColTitleStyle}>{column.title}</Box>
-
-            <ul {...classes.footerLinkListStyle}>
-              {column.links.map((link) => (
-                <li key={link.label}>
-                  <Link to={link.to} {...classes.footerLinkStyle}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Box>
-        ))}
-      </Box>
-
-      <Box {...classes.footerBottomStyle}>
-        <div>
-          &copy; {new Date().getFullYear()} Operon Studio Inc. All rights
-          reserved.
-        </div>
-
-        <div style={{ display: "flex", gap: "16px" }}>
-          {footerLegalLinks?.map((link) => (
-            <Link key={link.label} to={link.to} {...classes.footerLinkStyle}>
-              {link.label}
-            </Link>
-          ))}
-        </div>
-      </Box>
+            Start for free
+          </Link>
+        </section>
+      </>
+    )}
+    <footer {...merge(wrapStyle, classes.footerStyle)}>
+      <span {...classes.logoStyle}>
+        <OperonLockup height={26} />
+      </span>
+      {FOOTER_LINKS.map((link) => (
+        <Link key={link.label} {...link} {...classes.linkStyle}>
+          {link.label}
+        </Link>
+      ))}
     </footer>
-  );
-};
+  </div>
+);

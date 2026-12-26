@@ -1,238 +1,206 @@
 import {
-  Avatar,
-  Box,
-  Chip,
-  DeltaPill,
-  MetricHeadline,
+  Button,
+  Card,
+  Composer,
+  distinctNames,
+  EmptyState,
+  ErrorState,
+  LoadingRows,
   Panel,
   PanelRow,
-  SegmentedControl,
-  StatTile,
+  PRODUCTS,
 } from "@operonstudio/ui";
-import { BarChart3, ChevronRight, Code, Database } from "@operonstudio/icons";
-import { Link } from "@tanstack/react-router";
-import { useState } from "react";
-import type { Product } from "../platform/api";
-import { usePlatform } from "../platform/hooks";
-import * as classes from "./overview.style";
+import { useQuery } from "@tanstack/react-query";
+import { Link, Navigate } from "@tanstack/react-router";
+import { useRef } from "react";
+import { CONSOLE_URLS } from "#/common/products";
+import { membersQuery, type Project, projectsQuery } from "../api";
+import { Conversation } from "../ask";
+import { History } from "../ask/history";
+import { useAsk } from "../ask/hook";
+import { Page } from "../page";
+import { uses } from "../products";
+import { ProjectLinks } from "../project-links";
+import { useCan, useScope } from "../scope";
+import { useStart } from "../start/hook";
+import * as classes from "../style";
 
-const PRODUCT_META: Record<Product, { label: string; icon: React.ReactNode }> =
-  {
-    compose: { label: "Compose", icon: <Database size={16} /> },
-    codeblocks: { label: "Codeblocks", icon: <Code size={16} /> },
-    analytics: { label: "Analytics", icon: <BarChart3 size={16} /> },
-  };
+const SHOWN = 5;
 
-const ALL_PRODUCTS: Product[] = ["compose", "codeblocks", "analytics"];
-
-/** A project with no `products` predates the field and counts for all three. */
-const productsOf = (products?: Product[]) =>
-  products && products.length > 0 ? products : ALL_PRODUCTS;
-
-/** Avatar takes a fallback node, so the initial is derived here. */
-const initialOf = (member: { name?: string; email: string }) =>
-  (member.name || member.email).charAt(0).toUpperCase();
-
-const share = (part: number, total: number) =>
-  total === 0 ? "0%" : `${Math.round((part / total) * 100)}%`;
-
+/** The products, their projects, past chats, and a box to start a new one. */
 export const StudioOverview = () => {
-  const platform = usePlatform();
-  const [scope, setScope] = useState<"projects" | "keys">("projects");
+  const { workspaceId } = useScope();
+  const can = useCan();
+  const canCreate = can("editor");
+  const { start } = useStart();
+  const projects = useQuery(projectsQuery(workspaceId));
+  const ask = useAsk();
+  const { turns, searching, isAsking } = ask;
+  const isChatting = turns.length > 0 || searching !== undefined;
+  const composer = useRef<HTMLTextAreaElement>(null);
 
-  const workspace = platform.workspaces.find(
-    (w) => w.id === platform.workspaceId,
-  );
-
-  const projects = platform.projects;
-  const totalKeys = platform.keyGroups.reduce(
-    (sum, group) => sum + group.keys.length,
-    0,
-  );
-
-  // How many projects have each product switched on. This is the one number a
-  // workspace owner cannot get anywhere else in the console.
-  const adoption = ALL_PRODUCTS.map((product) => {
-    const count = projects.filter((p) =>
-      productsOf(p.products).includes(product),
-    ).length;
-    return { product, count };
-  }).sort((a, b) => b.count - a.count);
-
-  const configured = projects.filter(
-    (p) => productsOf(p.products).length === ALL_PRODUCTS.length,
-  ).length;
-
-  const owners = platform.members.filter((m) => m.role === "owner").length;
+  const isEmpty = projects.data?.length === 0;
+  if (isEmpty && !can.isPending && !start.isSkipped && !isChatting) {
+    if (can("owner")) return <Navigate to="/studio/start" replace />;
+    return (
+      <Page title="Overview">
+        <NothingYet />
+      </Page>
+    );
+  }
 
   return (
-    <Box {...classes.pageStyle}>
-      <Box {...classes.headerRowStyle}>
-        <Box {...classes.memberChipsStyle}>
-          {platform.members.slice(0, 3).map((member) => (
-            <Chip
-              key={member.id}
-              color="secondary"
-              variant="subtle"
-              className={classes.memberChipStyle.className}
-              startIcon={<Avatar size="sm" fallback={initialOf(member)} />}
-              label={member.name || member.email}
-            />
-          ))}
-          {platform.members.length > 3 && (
-            <Chip
-              color="secondary"
-              variant="subtle"
-              className={classes.memberChipStyle.className}
-              label={`+${platform.members.length - 3} more`}
-            />
-          )}
-        </Box>
-        <SegmentedControl
-          label="Overview scope"
-          value={scope}
-          onChange={setScope}
-          options={[
-            { value: "projects", label: "Projects" },
-            { value: "keys", label: "API keys" },
-          ]}
+    <Page
+      title="Overview"
+      actions={
+        isChatting && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              ask.open();
+              composer.current?.focus();
+            }}
+          >
+            Back to products
+          </Button>
+        )
+      }
+      dock={
+        <Composer
+          ref={composer}
+          label={
+            isAsking
+              ? "Type your answer"
+              : canCreate
+                ? "Find or create something"
+                : "Find a project, event or page"
+          }
+          onSend={ask.send}
         />
-      </Box>
-
-      <h1 {...classes.titleStyle}>{workspace?.name ?? "Studio"}</h1>
-
-      <Box {...classes.leadRowStyle}>
-        <MetricHeadline
-          label={scope === "projects" ? "Projects" : "API keys"}
-          value={scope === "projects" ? projects.length : totalKeys}
-          deltas={
-            <>
-              <DeltaPill>
-                {share(configured, projects.length)} full stack
-              </DeltaPill>
-              <DeltaPill tone="neutral">
-                {platform.environments.length} environments
-              </DeltaPill>
-            </>
-          }
-          meta={
-            workspace
-              ? `Created ${new Date(workspace.createdAt).toLocaleDateString(
-                  undefined,
-                  { day: "numeric", month: "short", year: "numeric" },
-                )}`
-              : undefined
-          }
-        />
-
-        <Box {...classes.tileRowStyle}>
-          <StatTile
-            label="Members"
-            value={platform.members.length}
-            footer={
-              <span {...classes.tileMetaStyle}>
-                {owners} {owners === 1 ? "owner" : "owners"}
-              </span>
-            }
-          />
-          <StatTile
-            tone="inverse"
-            label="Pending invites"
-            value={platform.invitations.length}
-            footer={
-              <Link to="/studio/team" {...classes.tileLinkStyle}>
-                Manage <ChevronRight size={13} />
-              </Link>
-            }
-          />
-          <StatTile
-            label="Environments"
-            value={platform.environments.length}
-            footer={
-              <span {...classes.tileMetaStyle}>
-                {platform.environments[0]?.name ?? "None yet"}
-              </span>
-            }
-          />
-          <StatTile
-            tone={totalKeys === 0 ? "outlined" : "plain"}
-            label="API keys"
-            value={totalKeys}
-            footer={
-              <Link to="/studio/keys" {...classes.tileLinkStyle}>
-                Manage <ChevronRight size={13} />
-              </Link>
-            }
-          />
-        </Box>
-      </Box>
-
-      <Box {...classes.gridStyle}>
-        <Panel
-          title="Product adoption"
-          caption="Projects with each product switched on."
-        >
-          {adoption.map(({ product, count }) => (
-            <PanelRow
-              key={product}
-              icon={PRODUCT_META[product].icon}
-              label={PRODUCT_META[product].label}
-              value={count}
-              meta={share(count, projects.length)}
+      }
+    >
+      {!isChatting && (
+        <>
+          <section {...classes.sectionStyle}>
+            <h2 {...classes.headingStyle}>Your products</h2>
+            <div {...classes.productsStyle}>
+              {PRODUCTS.map((product) => (
+                <a
+                  key={product.value}
+                  href={`${CONSOLE_URLS[product.value]}${product.pages[0].path}`}
+                  {...classes.productStyle}
+                >
+                  <Card interactive shadow="sm" padding="md">
+                    <div {...classes.productBodyStyle}>
+                      <h3 {...classes.productNameStyle}>
+                        {product.icon}
+                        {product.label}
+                      </h3>
+                      <p {...classes.lineStyle}>{product.about}</p>
+                      {projects.data && (
+                        <span {...classes.mutedStyle}>
+                          {countProjects(projects.data, product.value)}
+                        </span>
+                      )}
+                    </div>
+                  </Card>
+                </a>
+              ))}
+            </div>
+          </section>
+          {projects.isError ? (
+            <ErrorState
+              title="Your projects did not load"
+              onRetry={() => projects.refetch()}
             />
-          ))}
-        </Panel>
-
-        <Panel
-          title="Projects"
-          action={
-            <Link to="/studio/projects" {...classes.panelLinkStyle}>
-              All projects <ChevronRight size={13} />
-            </Link>
-          }
-        >
-          {projects.length === 0 ? (
-            <Box {...classes.emptyStyle}>
-              No projects yet. Create one to get started.
-            </Box>
+          ) : projects.isPending ? (
+            <LoadingRows />
           ) : (
-            projects
-              .slice(0, 4)
-              .map((project) => (
-                <PanelRow
-                  key={project.id}
-                  label={project.name}
-                  value={productsOf(project.products).length}
-                  meta="products"
-                />
-              ))
+            <Projects projects={projects.data} canCreate={canCreate} />
           )}
-        </Panel>
-
-        <Panel
-          title="Team"
-          action={
-            <Link to="/studio/team" {...classes.panelLinkStyle}>
-              Manage <ChevronRight size={13} />
-            </Link>
-          }
-        >
-          {platform.members.length === 0 ? (
-            <Box {...classes.emptyStyle}>No members yet.</Box>
-          ) : (
-            platform.members
-              .slice(0, 4)
-              .map((member) => (
-                <PanelRow
-                  key={member.id}
-                  icon={<Avatar size="sm" fallback={initialOf(member)} />}
-                  label={member.name || member.email}
-                  meta={member.role}
-                />
-              ))
-          )}
-        </Panel>
-      </Box>
-    </Box>
+          <History
+            chats={ask.chats}
+            onOpen={ask.open}
+            onRename={ask.rename}
+            onDelete={ask.remove}
+          />
+        </>
+      )}
+      {isChatting && (
+        <Conversation
+          turns={turns}
+          searching={searching}
+          flows={ask.flows}
+          guide={ask.guide}
+          isAsking={isAsking}
+          composer={composer}
+        />
+      )}
+    </Page>
   );
 };
+
+function countProjects(projects: Project[], product: string) {
+  const count = projects.filter((project) => uses(project, product)).length;
+  if (count === 0) return "No projects yet";
+  return `${count} ${count === 1 ? "project" : "projects"}`;
+}
+
+function Projects({
+  projects,
+  canCreate,
+}: {
+  projects: Project[];
+  canCreate: boolean;
+}) {
+  const setUp = canCreate && (
+    <Link to="/studio/start" {...classes.linkStyle}>
+      Set up a new project
+    </Link>
+  );
+  if (projects.length === 0) {
+    return (
+      <EmptyState
+        title="No projects yet"
+        description="A project is one site or app. Its content, rules and events live in it."
+        action={setUp}
+      />
+    );
+  }
+  const names = distinctNames(projects);
+  return (
+    <Panel
+      title="Projects"
+      action={
+        <span {...classes.linksStyle}>
+          {setUp}
+          <Link to="/studio/projects" {...classes.linkStyle}>
+            All projects
+          </Link>
+        </span>
+      }
+    >
+      {projects.slice(0, SHOWN).map((project) => (
+        <PanelRow
+          key={project.id}
+          label={names[project.id]}
+          value={<ProjectLinks project={project} />}
+        />
+      ))}
+    </Panel>
+  );
+}
+
+/** For everybody but the owner, who is the one to set the workspace up. */
+function NothingYet() {
+  const { workspaceId } = useScope();
+  const members = useQuery(membersQuery(workspaceId));
+  const owner = members.data?.find(({ role }) => role === "owner");
+  return (
+    <EmptyState
+      title="Nothing is set up here yet"
+      description={`${owner?.name || owner?.email || "The owner of this workspace"} can make the first project. It shows here once it is made.`}
+    />
+  );
+}

@@ -11,13 +11,19 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as StudioRouteRouteImport } from './routes/studio/route'
+import { Route as AnalyticsIndexRouteImport } from './routes/analytics/index'
+import { Route as ComposeIndexRouteImport } from './routes/compose/index'
+import { Route as ConnectIndexRouteImport } from './routes/connect/index'
 import { Route as ForgotIndexRouteImport } from './routes/forgot/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as RegisterIndexRouteImport } from './routes/register/index'
 import { Route as StudioIndexRouteImport } from './routes/studio/index'
+import { Route as StudioAgentsIndexRouteImport } from './routes/studio/agents/index'
 import { Route as StudioEnvironmentsIndexRouteImport } from './routes/studio/environments/index'
 import { Route as StudioKeysIndexRouteImport } from './routes/studio/keys/index'
+import { Route as StudioOpenIndexRouteImport } from './routes/studio/open/index'
 import { Route as StudioProjectsIndexRouteImport } from './routes/studio/projects/index'
+import { Route as StudioStartIndexRouteImport } from './routes/studio/start/index'
 import { Route as StudioTeamIndexRouteImport } from './routes/studio/team/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -28,6 +34,21 @@ const IndexRoute = IndexRouteImport.update({
 const StudioRouteRoute = StudioRouteRouteImport.update({
   id: '/studio',
   path: '/studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalyticsIndexRoute = AnalyticsIndexRouteImport.update({
+  id: '/analytics/',
+  path: '/analytics/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComposeIndexRoute = ComposeIndexRouteImport.update({
+  id: '/compose/',
+  path: '/compose/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConnectIndexRoute = ConnectIndexRouteImport.update({
+  id: '/connect/',
+  path: '/connect/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotIndexRoute = ForgotIndexRouteImport.update({
@@ -50,6 +71,11 @@ const StudioIndexRoute = StudioIndexRouteImport.update({
   path: '/',
   getParentRoute: () => StudioRouteRoute,
 } as any)
+const StudioAgentsIndexRoute = StudioAgentsIndexRouteImport.update({
+  id: '/agents/',
+  path: '/agents/',
+  getParentRoute: () => StudioRouteRoute,
+} as any)
 const StudioEnvironmentsIndexRoute = StudioEnvironmentsIndexRouteImport.update({
   id: '/environments/',
   path: '/environments/',
@@ -60,9 +86,19 @@ const StudioKeysIndexRoute = StudioKeysIndexRouteImport.update({
   path: '/keys/',
   getParentRoute: () => StudioRouteRoute,
 } as any)
+const StudioOpenIndexRoute = StudioOpenIndexRouteImport.update({
+  id: '/open/',
+  path: '/open/',
+  getParentRoute: () => StudioRouteRoute,
+} as any)
 const StudioProjectsIndexRoute = StudioProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
+  getParentRoute: () => StudioRouteRoute,
+} as any)
+const StudioStartIndexRoute = StudioStartIndexRouteImport.update({
+  id: '/start/',
+  path: '/start/',
   getParentRoute: () => StudioRouteRoute,
 } as any)
 const StudioTeamIndexRoute = StudioTeamIndexRouteImport.update({
@@ -74,37 +110,55 @@ const StudioTeamIndexRoute = StudioTeamIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/studio': typeof StudioRouteRouteWithChildren
+  '/analytics/': typeof AnalyticsIndexRoute
+  '/compose/': typeof ComposeIndexRoute
+  '/connect/': typeof ConnectIndexRoute
   '/forgot/': typeof ForgotIndexRoute
   '/login/': typeof LoginIndexRoute
   '/register/': typeof RegisterIndexRoute
   '/studio/': typeof StudioIndexRoute
+  '/studio/agents/': typeof StudioAgentsIndexRoute
   '/studio/environments/': typeof StudioEnvironmentsIndexRoute
   '/studio/keys/': typeof StudioKeysIndexRoute
+  '/studio/open/': typeof StudioOpenIndexRoute
   '/studio/projects/': typeof StudioProjectsIndexRoute
+  '/studio/start/': typeof StudioStartIndexRoute
   '/studio/team/': typeof StudioTeamIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/analytics': typeof AnalyticsIndexRoute
+  '/compose': typeof ComposeIndexRoute
+  '/connect': typeof ConnectIndexRoute
   '/forgot': typeof ForgotIndexRoute
   '/login': typeof LoginIndexRoute
   '/register': typeof RegisterIndexRoute
   '/studio': typeof StudioIndexRoute
+  '/studio/agents': typeof StudioAgentsIndexRoute
   '/studio/environments': typeof StudioEnvironmentsIndexRoute
   '/studio/keys': typeof StudioKeysIndexRoute
+  '/studio/open': typeof StudioOpenIndexRoute
   '/studio/projects': typeof StudioProjectsIndexRoute
+  '/studio/start': typeof StudioStartIndexRoute
   '/studio/team': typeof StudioTeamIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/studio': typeof StudioRouteRouteWithChildren
+  '/analytics/': typeof AnalyticsIndexRoute
+  '/compose/': typeof ComposeIndexRoute
+  '/connect/': typeof ConnectIndexRoute
   '/forgot/': typeof ForgotIndexRoute
   '/login/': typeof LoginIndexRoute
   '/register/': typeof RegisterIndexRoute
   '/studio/': typeof StudioIndexRoute
+  '/studio/agents/': typeof StudioAgentsIndexRoute
   '/studio/environments/': typeof StudioEnvironmentsIndexRoute
   '/studio/keys/': typeof StudioKeysIndexRoute
+  '/studio/open/': typeof StudioOpenIndexRoute
   '/studio/projects/': typeof StudioProjectsIndexRoute
+  '/studio/start/': typeof StudioStartIndexRoute
   '/studio/team/': typeof StudioTeamIndexRoute
 }
 export interface FileRouteTypes {
@@ -112,42 +166,63 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/studio'
+    | '/analytics/'
+    | '/compose/'
+    | '/connect/'
     | '/forgot/'
     | '/login/'
     | '/register/'
     | '/studio/'
+    | '/studio/agents/'
     | '/studio/environments/'
     | '/studio/keys/'
+    | '/studio/open/'
     | '/studio/projects/'
+    | '/studio/start/'
     | '/studio/team/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/analytics'
+    | '/compose'
+    | '/connect'
     | '/forgot'
     | '/login'
     | '/register'
     | '/studio'
+    | '/studio/agents'
     | '/studio/environments'
     | '/studio/keys'
+    | '/studio/open'
     | '/studio/projects'
+    | '/studio/start'
     | '/studio/team'
   id:
     | '__root__'
     | '/'
     | '/studio'
+    | '/analytics/'
+    | '/compose/'
+    | '/connect/'
     | '/forgot/'
     | '/login/'
     | '/register/'
     | '/studio/'
+    | '/studio/agents/'
     | '/studio/environments/'
     | '/studio/keys/'
+    | '/studio/open/'
     | '/studio/projects/'
+    | '/studio/start/'
     | '/studio/team/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   StudioRouteRoute: typeof StudioRouteRouteWithChildren
+  AnalyticsIndexRoute: typeof AnalyticsIndexRoute
+  ComposeIndexRoute: typeof ComposeIndexRoute
+  ConnectIndexRoute: typeof ConnectIndexRoute
   ForgotIndexRoute: typeof ForgotIndexRoute
   LoginIndexRoute: typeof LoginIndexRoute
   RegisterIndexRoute: typeof RegisterIndexRoute
@@ -167,6 +242,27 @@ declare module '@tanstack/react-router' {
       path: '/studio'
       fullPath: '/studio'
       preLoaderRoute: typeof StudioRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analytics/': {
+      id: '/analytics/'
+      path: '/analytics'
+      fullPath: '/analytics/'
+      preLoaderRoute: typeof AnalyticsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compose/': {
+      id: '/compose/'
+      path: '/compose'
+      fullPath: '/compose/'
+      preLoaderRoute: typeof ComposeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/connect/': {
+      id: '/connect/'
+      path: '/connect'
+      fullPath: '/connect/'
+      preLoaderRoute: typeof ConnectIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot/': {
@@ -197,6 +293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioIndexRouteImport
       parentRoute: typeof StudioRouteRoute
     }
+    '/studio/agents/': {
+      id: '/studio/agents/'
+      path: '/agents'
+      fullPath: '/studio/agents/'
+      preLoaderRoute: typeof StudioAgentsIndexRouteImport
+      parentRoute: typeof StudioRouteRoute
+    }
     '/studio/environments/': {
       id: '/studio/environments/'
       path: '/environments'
@@ -211,11 +314,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioKeysIndexRouteImport
       parentRoute: typeof StudioRouteRoute
     }
+    '/studio/open/': {
+      id: '/studio/open/'
+      path: '/open'
+      fullPath: '/studio/open/'
+      preLoaderRoute: typeof StudioOpenIndexRouteImport
+      parentRoute: typeof StudioRouteRoute
+    }
     '/studio/projects/': {
       id: '/studio/projects/'
       path: '/projects'
       fullPath: '/studio/projects/'
       preLoaderRoute: typeof StudioProjectsIndexRouteImport
+      parentRoute: typeof StudioRouteRoute
+    }
+    '/studio/start/': {
+      id: '/studio/start/'
+      path: '/start'
+      fullPath: '/studio/start/'
+      preLoaderRoute: typeof StudioStartIndexRouteImport
       parentRoute: typeof StudioRouteRoute
     }
     '/studio/team/': {
@@ -230,17 +347,23 @@ declare module '@tanstack/react-router' {
 
 interface StudioRouteRouteChildren {
   StudioIndexRoute: typeof StudioIndexRoute
+  StudioAgentsIndexRoute: typeof StudioAgentsIndexRoute
   StudioEnvironmentsIndexRoute: typeof StudioEnvironmentsIndexRoute
   StudioKeysIndexRoute: typeof StudioKeysIndexRoute
+  StudioOpenIndexRoute: typeof StudioOpenIndexRoute
   StudioProjectsIndexRoute: typeof StudioProjectsIndexRoute
+  StudioStartIndexRoute: typeof StudioStartIndexRoute
   StudioTeamIndexRoute: typeof StudioTeamIndexRoute
 }
 
 const StudioRouteRouteChildren: StudioRouteRouteChildren = {
   StudioIndexRoute: StudioIndexRoute,
+  StudioAgentsIndexRoute: StudioAgentsIndexRoute,
   StudioEnvironmentsIndexRoute: StudioEnvironmentsIndexRoute,
   StudioKeysIndexRoute: StudioKeysIndexRoute,
+  StudioOpenIndexRoute: StudioOpenIndexRoute,
   StudioProjectsIndexRoute: StudioProjectsIndexRoute,
+  StudioStartIndexRoute: StudioStartIndexRoute,
   StudioTeamIndexRoute: StudioTeamIndexRoute,
 }
 
@@ -251,6 +374,9 @@ const StudioRouteRouteWithChildren = StudioRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   StudioRouteRoute: StudioRouteRouteWithChildren,
+  AnalyticsIndexRoute: AnalyticsIndexRoute,
+  ComposeIndexRoute: ComposeIndexRoute,
+  ConnectIndexRoute: ConnectIndexRoute,
   ForgotIndexRoute: ForgotIndexRoute,
   LoginIndexRoute: LoginIndexRoute,
   RegisterIndexRoute: RegisterIndexRoute,

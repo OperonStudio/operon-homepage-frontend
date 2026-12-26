@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/compose/api/:path*",
+      "destination": "https://operon-compose-backend.onrender.com/api/:path*"
+    },
+    {
+      "source": "/analytics/api/:path*",
+      "destination": "https://operon-analytics-backend.onrender.com/api/:path*"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://operon-homepage-backend.onrender.com/api/:path*"
     }

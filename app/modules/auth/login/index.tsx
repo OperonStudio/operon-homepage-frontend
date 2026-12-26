@@ -1,7 +1,8 @@
 import { Box, Button, Input } from "@operonstudio/ui";
 import { Link } from "@tanstack/react-router";
+import { merge, siteButtonStyle } from "../../site/style";
+import * as classes from "../style";
 import { useLoginPage } from "./hook";
-import * as classes from "./style";
 
 export const LoginPage = () => {
   const { form, handleFormChange, loading, handleLogin } = useLoginPage();
@@ -9,13 +10,18 @@ export const LoginPage = () => {
   return (
     <Box {...classes.authContainerStyle}>
       <Box {...classes.authCardStyle}>
-        <Box {...classes.authTitleStyle}>Sign in</Box>
+        <h1 {...classes.authTitleStyle}>Sign in</h1>
         <Box {...classes.authSubtitleStyle}>Sign in to your Operon account</Box>
 
         <form onSubmit={handleLogin} {...classes.authFormStyle}>
           <Box {...classes.authFieldStyle}>
-            <Box {...classes.authLabelStyle}>Email</Box>
+            <label htmlFor="email" {...classes.authLabelStyle}>
+              Email
+            </label>
             <Input
+              id="email"
+              size="lg"
+              {...classes.authInputStyle}
               type="email"
               name="email"
               placeholder="name@company.com"
@@ -27,7 +33,9 @@ export const LoginPage = () => {
           </Box>
           <Box {...classes.authFieldStyle}>
             <Box {...classes.authLabelRowStyle}>
-              <Box {...classes.authLabelStyle}>Password</Box>
+              <label htmlFor="password" {...classes.authLabelStyle}>
+                Password
+              </label>
               <Link
                 to="/forgot"
                 search={(prev) => prev}
@@ -37,6 +45,9 @@ export const LoginPage = () => {
               </Link>
             </Box>
             <Input
+              id="password"
+              size="lg"
+              {...classes.authInputStyle}
               type="password"
               name="password"
               placeholder="Enter Password"
@@ -52,7 +63,7 @@ export const LoginPage = () => {
             fullWidth
             disabled={loading}
             aria-label="Sign in"
-            style={{ marginTop: "4px" }}
+            {...merge(siteButtonStyle, classes.authSubmitStyle)}
           >
             {loading ? "Signing in…" : "Sign in"}
           </Button>

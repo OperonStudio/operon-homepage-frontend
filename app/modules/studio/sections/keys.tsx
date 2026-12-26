@@ -1,136 +1,198 @@
-import { Box, Button, Select } from "@operonstudio/ui";
+import { Plus } from "@operonstudio/icons";
+import {
+  Alert,
+  Button,
+  ConfirmModal,
+  CopyValue,
+  DataTable,
+  distinctNames,
+  EmptyState,
+  ErrorState,
+  formatDateTime,
+  LoadingRows,
+  Modal,
+  toast,
+} from "@operonstudio/ui";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import type { ApiKey, Project } from "../platform/api";
-import { usePlatform } from "../platform/hooks";
-import { PageHead, Row, Table } from "../platform/parts";
-import * as classes from "../platform/style";
+import {
+  type ApiKey,
+  apiKeysQuery,
+  type MintedKey,
+  mintKeyMutation,
+  platformKeys,
+  revokeKeyMutation,
+} from "../api";
+import { Page } from "../page";
+import { useCan, useScope } from "../scope";
+import * as classes from "../style";
 
-const COLUMNS = "1.2fr 1.3fr 0.8fr auto";
+interface KeyRow {
+  project: { id: string; name: string };
+  key?: ApiKey;
+}
 
 export const StudioKeys = () => {
-  const platform = usePlatform();
-  const [mintFor, setMintFor] = useState("");
-  const environment = platform.environments.find(
-    (e) => e.id === platform.environmentId,
-  );
+  const { workspaceId, environmentId, environment } = useScope();
+  const isOwner = useCan()("owner");
+  const queryClient = useQueryClient();
+  const groups = useQuery(apiKeysQuery(workspaceId, environmentId));
+  const [minted, setMinted] = useState<MintedKey | null>(null);
+  const [revoking, setRevoking] = useState<KeyRow | null>(null);
 
-  // One row per key, not per project. A project can hold more than one key for
-  // an environment while a replacement is rolled out, and grouping them put two
-  // Revoke buttons on one line with nothing saying which key each belonged to.
-  type KeyRow = { project: Project; key: ApiKey | null };
-
-  const rows: KeyRow[] = platform.projects.flatMap((project): KeyRow[] => {
-    const keys =
-      platform.keyGroups.find((group) => group.id === project.id)?.keys ?? [];
-    if (keys.length === 0) {
-      return [{ project, key: null }];
-    }
-    return keys.map((key) => ({ project, key }));
+  const refresh = () =>
+    queryClient.invalidateQueries({
+      queryKey: platformKeys.apiKeys(workspaceId, environmentId),
+    });
+  const mint = useMutation({
+    ...mintKeyMutation(workspaceId),
+    onSuccess: (key) => {
+      refresh();
+      setMinted(key);
+    },
+    onError: () => toast.error("The key was not made. Try again."),
+  });
+  const revoke = useMutation({
+    ...revokeKeyMutation(workspaceId),
+    onSuccess: () => {
+      refresh();
+      toast.success("Key revoked");
+    },
+    onError: () => toast.error("The key was not revoked. Try again."),
   });
 
-  return (
-    <Box {...classes.pageStyle}>
-      <PageHead
-        title="API keys"
-        subtitle={
-          environment
-            ? `Keys for ${environment.name}. Switch environment in the sidebar.`
-            : "Add an environment before issuing keys."
-        }
-      />
+  const names = distinctNames(groups.data ?? []);
+  // One row per key. A project holds two while a new one is rolled out, and
+  // each needs its own Revoke.
+  const rows = groups.data?.flatMap((project): KeyRow[] =>
+    project.keys.length === 0
+      ? [{ project }]
+      : project.keys.map((key) => ({ project, key })),
+  );
 
-      <Table
-        columns={COLUMNS}
-        headers={["Project", "Key", "Created", ""]}
-        empty="No projects to issue keys for."
-        isEmpty={rows.length === 0}
+  return (
+    <Page
+      title="API keys"
+      intro="Your site sends a key to read what a project publishes in one environment."
+    >
+      {groups.isError ? (
+        <ErrorState
+          title="The keys did not load"
+          onRetry={() => groups.refetch()}
+        />
+      ) : !rows ? (
+        environment ? (
+          <LoadingRows />
+        ) : (
+          <EmptyState
+            title="No environment to make keys for"
+            description="Add an environment first. Each one has its own keys."
+          />
+        )
+      ) : rows.length === 0 ? (
+        <EmptyState
+          title="No projects yet"
+          description="Create a project first. Each one gets its own key in each environment."
+        />
+      ) : (
+        <DataTable
+          label={`API keys in ${environment?.name}`}
+          rows={rows}
+          rowKey={({ project, key }) => key?.id ?? project.id}
+          columns={[
+            {
+              key: "project",
+              header: "Project",
+              cell: ({ project }) => names[project.id],
+            },
+            {
+              key: "key",
+              header: `Key in ${environment?.name}`,
+              cell: ({ key }) =>
+                key ? (
+                  <span {...classes.monoStyle}>{key.prefix || "opc_…"}</span>
+                ) : (
+                  <span {...classes.mutedStyle}>None yet</span>
+                ),
+            },
+            {
+              key: "created",
+              header: "Created",
+              cell: ({ key }) => key && formatDateTime(key.createdAt),
+            },
+            {
+              key: "actions",
+              header: "",
+              align: "right",
+              cell: (row) =>
+                isOwner && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      startIcon={<Plus size={16} />}
+                      disabled={mint.isPending}
+                      aria-label={`Create a key for ${row.project.name}`}
+                      onClick={() =>
+                        mint.mutate({
+                          projectId: row.project.id,
+                          environmentId,
+                        })
+                      }
+                    >
+                      New key
+                    </Button>
+                    {row.key && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Revoke ${row.key.prefix}`}
+                        onClick={() => setRevoking(row)}
+                      >
+                        Revoke
+                      </Button>
+                    )}
+                  </>
+                ),
+            },
+          ]}
+        />
+      )}
+      <Modal
+        isOpen={minted !== null}
+        onClose={() => setMinted(null)}
+        closeOnOverlayClick={false}
+        title="Copy your new key"
+        size="md"
         footer={
-          platform.projects.length > 0 && (
-            <>
-              {/* A project that already has a key still needs a way to be
-                  issued another: a rotation runs both until the old one is
-                  confirmed dead. */}
-              <Box style={{ minWidth: "220px" }}>
-                <Select
-                  aria-label="Project"
-                  value={mintFor || platform.projects[0].id}
-                  onChange={(event) => setMintFor(event.target.value)}
-                  options={platform.projects.map((project) => ({
-                    label: project.name,
-                    value: project.id,
-                  }))}
-                />
-              </Box>
-              <Button
-                size="sm"
-                disabled={platform.isBusy || !platform.environmentId}
-                onClick={() =>
-                  platform.mintKey(mintFor || platform.projects[0].id)
-                }
-              >
-                Issue key
-              </Button>
-            </>
-          )
+          <Button onClick={() => setMinted(null)}>I have saved it</Button>
         }
       >
-        {rows.map(({ project, key }) => (
-          <Row key={key?.id ?? project.id} columns={COLUMNS}>
-            <Box {...classes.cellPrimaryStyle}>{project.name}</Box>
-
-            <Box>
-              {key ? (
-                <Box {...classes.monoStyle}>{key.prefix}</Box>
-              ) : (
-                <Box {...classes.cellMutedStyle}>No key</Box>
-              )}
-            </Box>
-
-            <Box {...classes.cellMutedStyle}>
-              {key ? new Date(key.createdAt).toLocaleDateString() : "—"}
-            </Box>
-
-            <Box {...classes.actionsCellStyle}>
-              {key ? (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        `Revoke ${key.prefix}? Anything using it stops working immediately.`,
-                      )
-                    ) {
-                      platform.revokeKey(project.id, key.id);
-                    }
-                  }}
-                >
-                  Revoke
-                </Button>
-              ) : (
-                <Button
-                  size="sm"
-                  disabled={platform.isBusy || !platform.environmentId}
-                  onClick={() => platform.mintKey(project.id)}
-                >
-                  Create key
-                </Button>
-              )}
-            </Box>
-
-            {/* The plaintext exists in the mint response and nowhere else, so
-                it is shown the moment it arrives and never fetched back. */}
-            {key && platform.minted[key.id] && (
-              <Box {...classes.secretStyle}>
-                {platform.minted[key.id]}
-                <Box {...classes.cellMutedStyle} style={{ marginTop: 6 }}>
-                  Copy this now. It is stored hashed and never shown again.
-                </Box>
-              </Box>
-            )}
-          </Row>
-        ))}
-      </Table>
-    </Box>
+        {minted && (
+          <div {...classes.formStyle}>
+            <Alert variant="warning">
+              This is the only time the key is shown. An older key keeps working
+              until you revoke it.
+            </Alert>
+            <CopyValue value={minted.plaintextValue} label="key" />
+          </div>
+        )}
+      </Modal>
+      <ConfirmModal
+        isOpen={revoking !== null}
+        onClose={() => setRevoking(null)}
+        onConfirm={() =>
+          revoking?.key &&
+          revoke.mutate({
+            projectId: revoking.project.id,
+            keyId: revoking.key.id,
+          })
+        }
+        title={`Revoke ${revoking?.key?.prefix}?`}
+        message={`Anything still using this key of ${revoking?.project.name} stops working straight away.`}
+        confirmText="Revoke key"
+        isDestructive
+      />
+    </Page>
   );
 };

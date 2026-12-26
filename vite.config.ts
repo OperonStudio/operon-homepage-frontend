@@ -1,7 +1,7 @@
+import path from "node:path";
 import { morphcss } from "@morph-css/kit/vite";
 import babel from "@rolldown/plugin-babel";
 import { devtools } from "@tanstack/devtools-vite";
-import path from "node:path";
 
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
@@ -10,6 +10,7 @@ import { defineConfig, loadEnv } from "vite";
 import viteCompression from "vite-plugin-compression";
 
 const repoRoot = path.resolve("..");
+const appRoot = process.cwd();
 
 /**
  * Resolves a backend origin from the first environment variable that is set.
@@ -44,14 +45,12 @@ const PRODUCTION_ORIGINS = {
   platform: "https://operon-homepage-backend.onrender.com",
   compose: "https://operon-compose-backend.onrender.com",
   analytics: "https://operon-analytics-backend.onrender.com",
-  codeblocks: "https://operon-codeblocks-backend.onrender.com",
 };
 
 const LOCAL_ORIGINS = {
   platform: "http://localhost:8081",
   compose: "http://localhost:8080",
   analytics: "http://localhost:8083",
-  codeblocks: "http://localhost:8084",
 };
 
 /**
@@ -92,6 +91,13 @@ const config = defineConfig(({ mode }) => {
     "VITE_OPERON_COMPOSE_BACKEND_URL",
   );
 
+  const analyticsBackend = backendOrigin(
+    env,
+    origins.analytics,
+    "OPERON_ANALYTICS_BACKEND_URL",
+    "VITE_OPERON_ANALYTICS_BACKEND_URL",
+  );
+
   return {
     define: {
       // A build-time constant, so a change needs a redeploy, not a restart.
@@ -99,6 +105,12 @@ const config = defineConfig(({ mode }) => {
     },
     resolve: {
       tsconfigPaths: true,
+      alias: {
+        "@tanstack/react-query": path.resolve(
+          appRoot,
+          "node_modules/@tanstack/react-query",
+        ),
+      },
       dedupe: [
         "solid-js",
         "solid-js/web",
@@ -109,6 +121,9 @@ const config = defineConfig(({ mode }) => {
     },
     optimizeDeps: {
       include: ["solid-js", "solid-js/web"],
+    },
+    ssr: {
+      noExternal: ["@operonstudio/ui"],
     },
     server: {
       fs: {
@@ -121,11 +136,22 @@ const config = defineConfig(({ mode }) => {
       tanstackStart(),
       nitro({
         routeRules: {
+          // Nobody may put the page that lets an agent in inside their own.
+          "/connect": {
+            headers: { "Content-Security-Policy": "frame-ancestors 'none'" },
+          },
           "/api/content/**": {
             proxy: `${composeBackend}/api/content/**`,
           },
           "/api/**": {
             proxy: `${homepageBackend}/api/**`,
+          },
+          // Studio searches what the products hold.
+          "/compose/api/**": {
+            proxy: `${composeBackend}/api/**`,
+          },
+          "/analytics/api/**": {
+            proxy: `${analyticsBackend}/api/**`,
           },
         },
       }),
