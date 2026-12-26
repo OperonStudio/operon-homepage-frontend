@@ -33,8 +33,8 @@ This stops other websites. It does not stop a program outside a browser, which c
 | Role | Can |
 | --- | --- |
 | Viewer | Look at everything in the workspace |
-| Editor | Also make, change and delete projects, content, rules and trackers, and add environments |
-| Owner | Also promote, restore an earlier version, delete environments and the workspace, choose how long events are kept, and manage keys, people and allowed sites |
+| Editor | Also make and change projects, make, change and delete content, rules and trackers, and add environments |
+| Owner | Also promote, restore an earlier version, delete projects, environments and the workspace, choose how long events are kept, and manage keys, people and allowed sites |
 
 Saving content in Production makes it live at once, and an editor can do that. Promote is for moving what you tested, not a lock on Production.
 

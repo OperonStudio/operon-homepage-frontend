@@ -35,7 +35,8 @@ import * as classes from "../style";
 
 export const StudioProjects = () => {
   const { workspaceId } = useScope();
-  const canEdit = useCan()("editor");
+  const can = useCan();
+  const canEdit = can("editor");
   const queryClient = useQueryClient();
   const projects = useQuery(projectsQuery(workspaceId));
   const [isCreating, setIsCreating] = useState(false);
@@ -141,7 +142,7 @@ export const StudioProjects = () => {
               header: "",
               align: "right",
               cell: (project) =>
-                canEdit && (
+                can("owner") && (
                   <Button
                     variant="ghost"
                     size="sm"
