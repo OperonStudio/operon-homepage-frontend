@@ -9,14 +9,16 @@ import {
   EmptyState,
   ErrorState,
   errorText,
+  Field,
   formatDateTime,
+  Input,
   LoadingRows,
   Modal,
-  PromptModal,
+  Select,
   toast,
 } from "@operonstudio/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { type FormEvent, useState } from "react";
 import {
   type ApiKey,
   apiKeysQuery,
@@ -52,6 +54,7 @@ export const StudioKeys = () => {
     onSuccess: (key) => {
       refresh();
       setMinted(key);
+      setNaming(null);
     },
     onError: (err) =>
       toast.error(errorText(err, "The key was not made. Try again.")),
@@ -117,6 +120,12 @@ export const StudioKeys = () => {
                 (key.name || <span {...classes.mutedStyle}>No name</span>),
             },
             {
+              key: "kind",
+              header: "For",
+              cell: ({ key }) =>
+                key && (key.kind === "server" ? "Your server" : "Website"),
+            },
+            {
               key: "key",
               header: `Key in ${environment?.name}`,
               cell: ({ key }) =>
@@ -164,22 +173,16 @@ export const StudioKeys = () => {
           ]}
         />
       )}
-      <PromptModal
-        isOpen={naming !== null}
-        onClose={() => setNaming(null)}
-        onSubmit={(name) =>
-          naming &&
-          mint.mutate({
-            projectId: naming.id,
-            environmentId,
-            name: name.trim(),
-          })
-        }
-        title={`New key for ${naming?.name} in ${environment?.name}`}
-        message="Name it after where it will be used, so you know which one to revoke later."
-        placeholder="Website"
-        submitText="Create key"
-      />
+      {naming && (
+        <KeyForm
+          title={`New key for ${naming.name} in ${environment?.name}`}
+          isSaving={mint.isPending}
+          onClose={() => setNaming(null)}
+          onSubmit={(name, kind) =>
+            mint.mutate({ projectId: naming.id, environmentId, name, kind })
+          }
+        />
+      )}
       <Modal
         isOpen={minted !== null}
         onClose={() => setMinted(null)}
@@ -193,8 +196,10 @@ export const StudioKeys = () => {
         {minted && (
           <div {...classes.formStyle}>
             <Alert variant="warning">
-              This is the only time the key is shown. An older key keeps working
-              until you revoke it.
+              This is the only time the key is shown.{" "}
+              {minted.kind === "server"
+                ? "Keep it on your server, never in your website’s code."
+                : "An older key keeps working until you revoke it."}
             </Alert>
             <CopyValue value={minted.plaintextValue} label="key" />
           </div>
@@ -218,3 +223,86 @@ export const StudioKeys = () => {
     </Page>
   );
 };
+
+/** Names a key and says who will hold it. */
+function KeyForm({
+  title,
+  isSaving,
+  onClose,
+  onSubmit,
+}: {
+  title: string;
+  isSaving: boolean;
+  onClose: () => void;
+  onSubmit: (name: string, kind?: "server") => void;
+}) {
+  const [name, setName] = useState("");
+  const [kind, setKind] = useState<"website" | "server">("website");
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (name.trim())
+      onSubmit(name.trim(), kind === "server" ? kind : undefined);
+  };
+
+  return (
+    <Modal
+      isOpen
+      onClose={onClose}
+      size="sm"
+      title={title}
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form="key-form"
+            disabled={!name.trim()}
+            loading={isSaving}
+          >
+            Create key
+          </Button>
+        </>
+      }
+    >
+      <form id="key-form" onSubmit={submit} {...classes.formStyle}>
+        <Field
+          label="Name"
+          htmlFor="key-name"
+          hint="Where it will be used, so you know which one to revoke later."
+        >
+          <Input
+            id="key-name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder={kind === "server" ? "Checkout" : "Website"}
+            autoFocus
+          />
+        </Field>
+        <Field
+          label="For"
+          htmlFor="key-kind"
+          hint={
+            kind === "server"
+              ? "Secret. It only sends events, such as purchases, from your server."
+              : "Public. It reads content and sends events from your pages."
+          }
+        >
+          <Select
+            id="key-kind"
+            value={kind}
+            onChange={(event) =>
+              setKind(event.target.value as "website" | "server")
+            }
+            options={[
+              { value: "website", label: "Your website" },
+              { value: "server", label: "Your server" },
+            ]}
+          />
+        </Field>
+      </form>
+    </Modal>
+  );
+}

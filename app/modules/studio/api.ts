@@ -133,6 +133,8 @@ export interface Invitation {
 
 export interface ApiKey {
   id: string;
+  /** Set for a secret key, which only the customer's server may hold. */
+  kind?: "server";
   projectId: string;
   environment: string;
   name: string;
@@ -157,6 +159,7 @@ export interface MintedKey {
   projectId: string;
   environment: string;
   prefix: string;
+  kind?: "server";
   plaintextValue: string;
 }
 
@@ -389,14 +392,16 @@ export const mintKeyMutation = (workspaceId: string) =>
       projectId,
       environmentId,
       name,
+      kind,
     }: {
       projectId: string;
       environmentId: string;
       name: string;
+      kind?: "server";
     }) =>
       await apiClient.post<MintedKey>(
         PlatformEndpoints.MINT_KEY(workspaceId, projectId, environmentId),
-        { name },
+        { name, kind },
       ),
   });
 

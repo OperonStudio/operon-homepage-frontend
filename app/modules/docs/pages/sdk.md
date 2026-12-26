@@ -1,4 +1,4 @@
-This page describes version 1.1.0 of [`@operon-studio/sdk`](https://www.npmjs.com/package/@operon-studio/sdk). It is open source under the MIT license, has no dependencies, and comes with its types.
+This page describes version 1.2.0 of [`@operon-studio/sdk`](https://www.npmjs.com/package/@operon-studio/sdk). It is open source under the MIT license, has no dependencies, and comes with its types.
 
 ## Install
 
@@ -9,7 +9,7 @@ npm install @operon-studio/sdk
 Without a build step, load the script. It puts the same functions on `window.operon`.
 
 ```html Script tag
-<script src="https://unpkg.com/@operon-studio/sdk@1.1.0/dist/operon.umd.cjs"></script>
+<script src="https://unpkg.com/@operon-studio/sdk@1.2.0/dist/operon.umd.cjs"></script>
 <script>
   window.operon.init({
     uniqueId: "data-operon-id",
@@ -40,6 +40,9 @@ init({
 | `project` | for `getContent` | The project's name or ID in Operon. |
 | `baseUrl` | no | Where events go. Default `https://analytics.operonstudio.tech`. |
 | `contentUrl` | no | Where content is read. Default `https://operon-compose-backend.onrender.com`. |
+| `path` | no | A path on your own site that you forward to Operon, such as `"/operon"`. See [Use your own domain](/docs/own-domain). |
+| `contentTimeoutMs` | no | How long `getContent` waits. Default `3000`. |
+| `respectPrivacyControl` | no | Default `true`: a browser that sends Global Privacy Control is not tracked. |
 | `editorOrigin` | no | The one console that may open this page in the visual editor. Default `https://analytics.operonstudio.tech`. |
 
 ## getContent
@@ -59,9 +62,13 @@ const words = await getContent<{ title: string }>("home-hero", {
 - The second is what your rules use to tell visitors apart. Leave it out when you have no rules. Values can be text, numbers, or true and false.
 - The answer is the fields of the chosen variant. The type you pass is not checked, so make it match your collection.
 - A rule that hides the collection gives an empty object, `{}`.
-- It rejects when the content cannot be read, and when `init` had no `apiKey` or no `project`.
+- It rejects when `init` had no `apiKey` or no `project`, and when Operon refuses, such as with a 401 or a 404.
 
-Always keep a fallback:
+### When Operon is slow or down
+
+The SDK keeps the last answer in the browser. If a new one does not come within 3 seconds, or Operon has an error, you get the last one for the same project, collection and visitor details. It is kept for 7 days, at most 20 answers. An answer that comes too late is shown next time.
+
+On a first visit there is nothing to fall back on, and the call rejects. So always keep your own words:
 
 ```ts header.ts
 import { getContent } from "@operon-studio/sdk";
@@ -89,9 +96,27 @@ In a tracker's properties, write the name in double braces:
 
 A value stays in the browser unless a tracker asks for it. A name you never set is left out of the event. These values are for events only: `getContent` does not use them.
 
+## optOut and optIn
+
+`optOut()` stops tracking in this browser, now and on later visits. Events that wait are dropped, and the random ids of the browser and the visit are removed. `optIn()` undoes it.
+
+```ts privacy.ts
+import { optIn, optOut } from "@operon-studio/sdk";
+
+checkbox.addEventListener("change", () =>
+  checkbox.checked ? optIn() : optOut(),
+);
+```
+
+You can call them before `init`. Content goes on working. The choice is kept in the browser, so clearing its storage forgets it.
+
+### Global Privacy Control
+
+Some browsers tell every site that their user does not want to be tracked. Brave does so unless it is turned off. The SDK then sends no events and does not ask for the list of trackers, and says so in the console. `optIn()` does not change that. `respectPrivacyControl: false` does. Before you set it, check the law where your visitors are.
+
 ## stop
 
-Stops tracking until the page is loaded again. `getContent` goes on working.
+Stops tracking until the page is loaded again. What waits is still sent. `getContent` goes on working.
 
 ```ts consent.ts
 import { stop } from "@operon-studio/sdk";
@@ -120,6 +145,39 @@ Elements that your app adds later work too, so a single-page app needs nothing e
 - The list of trackers is read again every 30 seconds and when somebody returns to the tab.
 
 [Security and API keys](/docs/security#what-operon-stores-about-your-visitors) lists what an event holds and what is kept in the browser.
+
+## Send an event from your server
+
+Something that must be counted, such as a purchase, is better sent by your server. An ad blocker, a closed tab or a made-up request cannot change it.
+
+In Studio, open **API keys**, choose **New key** and then **Your server**. A server key starts with `ops_`. It is a secret: it only sends events, in one project and environment, and Operon refuses it from a browser.
+
+```ts checkout.ts
+await fetch("https://analytics.operonstudio.tech/api/server/events", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.OPERON_SERVER_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    id: order.id,
+    name: "purchase",
+    properties: { total: 42, currency: "EUR" },
+  }),
+  signal: AbortSignal.timeout(5000),
+});
+```
+
+| Field | Needed | What it is |
+| --- | --- | --- |
+| `id` | yes | Your own id for it, such as the order number. Sent again, it is counted once. |
+| `name` | yes | What the event is called in Analytics. It needs no tracker. |
+| `properties` | no | Details, as JSON. |
+| `occurredAt` | no | When it happened, such as `2026-12-27T10:00:00Z`. Default: now. |
+
+The answer is `202` with `{ "duplicate": false }`. Without one, or after a `429` or a `5xx`, send it again with the same `id`. An event can be 16 KB at most.
+
+Do not put names, email addresses or card details in it. These events do not know the visitor: Global Privacy Control and `optOut` are for the browser, so it is up to you what you send.
 
 ## Server rendering
 

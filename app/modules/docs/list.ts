@@ -41,8 +41,15 @@ export const DOCS: DocEntry[] = [
     slug: "sdk",
     title: "SDK reference",
     description:
-      "Every function and option of @operon-studio/sdk 1.1.0, what it sends, and how to read content without it.",
-    updated: "2026-12-26",
+      "Every function and option of @operon-studio/sdk 1.2.0, what it sends, how visitors opt out, and how to send events from your server.",
+    updated: "2026-12-27",
+  },
+  {
+    slug: "own-domain",
+    title: "Use your own domain",
+    description:
+      "Send Operon’s events and content through a path on your own site, with examples for Next.js, Vercel and Cloudflare.",
+    updated: "2026-12-27",
   },
   {
     slug: "mcp",
@@ -63,14 +70,14 @@ export const DOCS: DocEntry[] = [
     title: "Security and API keys",
     description:
       "What a key can do, what Operon stores about your visitors, and who can change what in a workspace.",
-    updated: "2026-12-26",
+    updated: "2026-12-27",
   },
   {
     slug: "troubleshooting",
     title: "Troubleshooting",
     description:
       "No events, a 401, an empty visual editor or the wrong content: what to check, in order.",
-    updated: "2026-12-26",
+    updated: "2026-12-27",
   },
 ];
 

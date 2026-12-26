@@ -5,6 +5,7 @@ Open your browser's console first. The SDK writes one line starting with `[Opero
 Check these in order.
 
 1. **An ad blocker.** Many block requests to analytics addresses. The console says `[Operon] Nothing came back from …`. Turn it off for your site and reload.
+   - **A private browser.** Brave and some others ask sites not to track. The console says `[Operon] This browser sends Global Privacy Control`, and no events are sent. Test in another browser.
 2. **The key.** `[Operon] No apiKey, so nothing will be tracked.` means the variable is empty. In Vite its name has to start with `VITE_`, and in Next.js with `NEXT_PUBLIC_`. Restart your dev server after a change.
 3. **The environment.** A Development key sends events to Development. Look at the same environment in Analytics.
 4. **A tracker that is on.** Only active trackers send anything, and a tracker made in Development counts in Production only after an owner chose **Promote** under Trackers.
@@ -21,6 +22,14 @@ Check these in order.
 | `invalid API key` | The key was revoked, or was not copied in full. Make a new one, because the old one cannot be shown again. |
 
 Variables such as `VITE_OPERON_KEY` are written into your site when it is built. After changing one on your host, build again.
+
+## 403: a key in the wrong place
+
+| Message | Reason |
+| --- | --- |
+| `this is a secret server key` | A website sent a key that starts with `ops_`. Revoke it and use a website key. |
+| `this is a website key` | Your server sent a key that starts with `opc_`. Make a server key. |
+| `server events cannot be sent from a browser` | Send them from your server. |
 
 ## 403: not one of this project's allowed sites
 
@@ -55,7 +64,7 @@ The SDK was imported on a server. Load it in the browser only, see [Server rende
 
 ## The first request is slow
 
-Operon's services can go to sleep when nobody uses them, and the first request after that can take up to a minute. Keep your own words as the fallback and do not hold back the page. An agent may have to try a second time to connect.
+Operon's services can go to sleep when nobody uses them, and the first request after that can take up to a minute. The SDK waits 3 seconds, then uses the last content this browser had. On a first visit there is none, so keep your own words as the fallback and do not hold back the page. An agent may have to try a second time to connect.
 
 ## I forgot my password
 

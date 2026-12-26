@@ -1,6 +1,6 @@
 ## API keys
 
-A key starts with `opc_`. It belongs to one project in one environment, and your site sends it in the `x-Operon-key` header.
+There are two kinds. The one on your website starts with `opc_`. It belongs to one project in one environment, and your site sends it in the `x-Operon-key` header.
 
 It is made to be public. Anyone can find it in your site's code, so it only does what your visitors can already see:
 
@@ -11,6 +11,10 @@ It is made to be public. Anyone can find it in your site's code, so it only does
 | Send events for those trackers | Sign in, or reach another project or environment |
 
 Do not put a secret in a collection. Whoever has the key can read every field, and can send any visitor details to see each variant.
+
+The other kind starts with `ops_` and is for your server only. It is a secret, and does one thing: [send events](/docs/sdk#send-an-event-from-your-server), such as purchases. It reads nothing. Operon refuses it when the request comes from a browser, so a website that has it by mistake does not work. Revoke such a key at once, because anyone who copied it can use it from their own server.
+
+For both:
 
 - **Shown once.** Operon stores a SHA-256 hash of the key, so nobody can read it back.
 - **Changed without a gap.** Make a second key, move your site to it, then revoke the first. Both work until you revoke one.
@@ -55,8 +59,12 @@ In the visitor's browser, the SDK uses `localStorage` and sets no cookies:
 | `operon_anonymous_id` | A random id for this browser |
 | `operon_session` | A random id for this visit, renewed after 30 quiet minutes |
 | `operon_sdk_config` | The last list of trackers |
+| `operon_content` | The last content, and the visitor details it was chosen by, for 7 days |
+| `operon_opt_out` | Only after `optOut()`: that this browser is not tracked |
 
-Depending on where your visitors are, you may have to tell them or ask them first. The SDK does neither for you: call `init` after they agree.
+Depending on where your visitors are, you may have to tell them or ask them first. The SDK does neither for you: call `init` after they agree. It does respect [Global Privacy Control](/docs/sdk#global-privacy-control), and gives you [`optOut`](/docs/sdk#optout-and-optin) for a switch on your site.
+
+An event from your server has its name, the details you send and the time, and nothing about the visitor.
 
 What you pass to `getContent` is used to choose a variant and is part of the request's address. Do not send names or email addresses.
 
