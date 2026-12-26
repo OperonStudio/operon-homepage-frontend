@@ -32,7 +32,7 @@ const STEPS = [
   },
   {
     title: "It plans",
-    text: "The content with its exact words, the rules and the trackers. Operon tells every agent to stop here and wait for your yes.",
+    text: "The content with its exact words, the rules and the trackers. Operon tells every agent to wait for your yes. The agent does the asking.",
   },
   {
     title: "You approve",
@@ -111,7 +111,8 @@ export const AgentsPage = () => (
         <h2 {...headingStyle}>You see the plan first.</h2>
         <p {...textStyle}>
           Paste this prompt and answer its questions. It asks for a plan before
-          anything is made.
+          anything is made. Operon cannot check that the agent waited for you,
+          so it keeps every agent in Development.
         </p>
         <div {...classes.promptStyle}>
           <CopyBlock label="Prompt" value={promptFor(CLAUDE_CODE, MCP_URL)} />

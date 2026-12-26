@@ -184,6 +184,17 @@ it("lists every public route in the sitemap, and each answers 200", async () => 
   expect(unknown).toEqual([]);
 });
 
+it.each([
+  "/login",
+  "/register",
+])("%s keeps a password out of the address", async (path) => {
+  const { document } = await read(path);
+  // A form without a method sends its fields in the address when somebody
+  // submits it before the script has loaded.
+  const form = document.querySelector("input[type=password]")?.closest("form");
+  expect(form?.getAttribute("method")).toBe("post");
+});
+
 it.each(PRIVATE)("%s says noindex and is not blocked", async (path) => {
   const { response, document } = await read(path);
   expect(response.status).toBe(200);

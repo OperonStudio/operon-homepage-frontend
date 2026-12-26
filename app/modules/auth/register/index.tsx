@@ -13,7 +13,11 @@ export const RegisterPage = () => {
         <h1 {...classes.authTitleStyle}>Create your account</h1>
         <Box {...classes.authSubtitleStyle}>Start building with Operon</Box>
 
-        <form onSubmit={handleRegister} {...classes.authFormStyle}>
+        <form
+          method="post"
+          onSubmit={handleRegister}
+          {...classes.authFormStyle}
+        >
           <Box {...classes.authFieldStyle}>
             <label htmlFor="name" {...classes.authLabelStyle}>
               Full name

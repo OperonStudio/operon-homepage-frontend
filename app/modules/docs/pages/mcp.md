@@ -22,7 +22,7 @@ An agent works in one workspace, and inside a project it only reaches Developmen
 | `list_trackers` | Which element sends which event, and how often each has arrived |
 | `check_events` | Whether a page has loaded the SDK, how many events arrived, and the latest five |
 | `simulate_visitor` | What a visitor with given details would get, and which rule decided. Changes nothing |
-| `get_install_steps` | The code to add to the site. For an owner, it also makes the first Development key, or another one when asked |
+| `get_install_steps` | The code to add to the site, and whether the project has a Development key yet |
 
 ### Make and change
 
@@ -36,6 +36,7 @@ These need an editor or an owner.
 | `create_context_variable` | Adds a variable for rules or for events. It is shared by the whole workspace. Dates are for rules only |
 | `save_rule` | Makes a rule or changes one. A rule that a person switched off stays off |
 | `save_tracker` | Ties an element to an event, or changes the tracker the element has |
+| `create_development_key` | Makes a public key for Development and shows it once. Only for an owner's agent |
 
 ## What an agent cannot do
 
@@ -51,7 +52,10 @@ Two things reach further than Development, so know them: a new project or enviro
 
 ## The plan comes first
 
-The server tells every agent to propose a short plan and wait for your yes before it creates anything, and to write only words you agreed to. This is an instruction to the agent. The server does not check that you said yes. The limits above hold either way.
+Two different things protect you, and only one of them is enforced:
+
+- **Development only is enforced by Operon.** Whatever the agent does, the server refuses everything in the list above.
+- **Your yes is asked for by the agent.** Operon tells every agent to propose a short plan, wait for your yes, and write only words you agreed to. The server cannot see whether you were asked, and an agent could go ahead without you. What it made then is in Development, and on the list of what agents did.
 
 ## How access works
 
@@ -61,7 +65,7 @@ The server tells every agent to propose a short plan and wait for your yes befor
 
 The agent has your role. It is read again for every request, so when somebody leaves the workspace their agents lose access at once, and when they become a viewer their agents can only look.
 
-Studio lists **Connected agents** and the latest things they made or changed. An owner sees all of them, and everybody else sees their own. Disconnect ends an agent's access at once. The list says which tool was used and on what, not what the content was before. Making a key with `get_install_steps` is not on the list: look under API keys.
+Studio lists **Connected agents** and the latest things they made or changed. An owner sees all of them, and everybody else sees their own. Disconnect ends an agent's access at once. The list says which tool was used and on what, not what the content was before.
 
 ## Limits
 

@@ -30,6 +30,7 @@ const KIND: Record<string, string> = {
   create_context_variable: "Context variable",
   save_rule: "Rule",
   save_tracker: "Tracker",
+  create_development_key: "API key",
 };
 
 /** The agents that can work here, and what they made. */

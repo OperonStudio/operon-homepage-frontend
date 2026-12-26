@@ -48,7 +48,7 @@ export const DOCS: DocEntry[] = [
     slug: "mcp",
     title: "MCP reference",
     description:
-      "The 15 tools of the Operon MCP server, what an agent can and cannot do, and how access works.",
+      "The 16 tools of the Operon MCP server, what an agent can and cannot do, and how access works.",
     updated: "2026-12-26",
   },
   {

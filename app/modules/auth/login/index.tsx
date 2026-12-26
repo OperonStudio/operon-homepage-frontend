@@ -13,7 +13,9 @@ export const LoginPage = () => {
         <h1 {...classes.authTitleStyle}>Sign in</h1>
         <Box {...classes.authSubtitleStyle}>Sign in to your Operon account</Box>
 
-        <form onSubmit={handleLogin} {...classes.authFormStyle}>
+        {/* Without a method, a form sent before the script has loaded puts the
+            password in the address. */}
+        <form method="post" onSubmit={handleLogin} {...classes.authFormStyle}>
           <Box {...classes.authFieldStyle}>
             <label htmlFor="email" {...classes.authLabelStyle}>
               Email
