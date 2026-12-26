@@ -1,11 +1,15 @@
 import { css } from "@morph-css/kit";
 import { Check, X } from "@operonstudio/icons";
+import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { type Fact, FactList } from "../site/fact-list";
 import {
   inkBandStyle,
   inkHeadingStyle,
   inkPaddingStyle,
   inkTextStyle,
+  linkButtonOnInkStyle,
+  linkButtonStyle,
   merge,
   splitStyle,
   splitTextStyle,
@@ -13,6 +17,7 @@ import {
   wrapStyle,
 } from "../site/style";
 
+const more = css({ marginTop: "28px" });
 const allowed = css({ display: "flex", color: "var(--operon-ink-success)" });
 const refused = css({ display: "flex", color: "var(--operon-ink-danger)" });
 
@@ -55,7 +60,16 @@ const TOOLS: Fact[] = [
   },
 ];
 
+/** The home page opens this with a link to the rest. */
 export const Agents = () => (
+  <AgentLimits>
+    <Link to="/agents" {...merge(linkButtonStyle, linkButtonOnInkStyle, more)}>
+      Connect an agent
+    </Link>
+  </AgentLimits>
+);
+
+export const AgentLimits = ({ children }: { children?: ReactNode }) => (
   <section id="agents" {...inkBandStyle}>
     <div {...merge(wrapStyle, inkPaddingStyle, splitStyle, splitTopStyle)}>
       <div {...splitTextStyle}>
@@ -65,6 +79,7 @@ export const Agents = () => (
           test in Development. Publishing isn’t a permission you turn off. The
           tool doesn’t exist.
         </p>
+        {children}
       </div>
       <FactList facts={TOOLS} />
     </div>

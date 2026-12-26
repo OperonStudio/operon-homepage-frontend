@@ -10,7 +10,7 @@ import { SiteFooter } from "./components/site-footer";
 import { SiteHeader } from "./components/site-header";
 import * as classes from "./style";
 
-const PAGES_WITH_CLOSING = ["/", "/compose", "/analytics"];
+const PAGES_WITH_CLOSING = ["/", "/compose", "/analytics", "/agents"];
 
 function RootLayout({ children }: { children: React.ReactNode }) {
   // Studio brings its own shell: a sidebar, a topbar and a user menu. Wrapping
@@ -36,8 +36,6 @@ export const RootDocument = ({ children }: { children: React.ReactNode }) => {
   return (
     <html lang="en">
       <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <HeadContent />
       </head>
       <body>

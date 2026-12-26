@@ -1,0 +1,63 @@
+## API keys
+
+A key starts with `opc_`. It belongs to one project in one environment, and your site sends it in the `x-Operon-key` header.
+
+It is made to be public. Anyone can find it in your site's code, so it only does what your visitors can already see:
+
+| A key can | A key cannot |
+| --- | --- |
+| Read the content that is live in its environment | Change content, rules or trackers |
+| Read the list of active trackers | Read events |
+| Send events for those trackers | Sign in, or reach another project or environment |
+
+Do not put a secret in a collection. Whoever has the key can read every field, and can send any visitor details to see each variant.
+
+- **Shown once.** Operon stores a SHA-256 hash of the key, so nobody can read it back.
+- **Changed without a gap.** Make a second key, move your site to it, then revoke the first. Both work until you revoke one.
+- **Revoked at once.** The next request with a revoked key gets a 401. An answer already kept by a browser or a cache can still be shown for a few minutes.
+
+Only an owner can make or revoke a key.
+
+## Allowed sites
+
+An owner can list the addresses of a project's sites, in Compose under the project's settings. Analytics then refuses events from pages on any other address. When the list has an address, `localhost` is accepted in Development only.
+
+This stops other websites. It does not stop a program outside a browser, which can claim to be any site. It does not limit who can read content.
+
+## Who can change what
+
+| Role | Can |
+| --- | --- |
+| Viewer | Look at everything in the workspace |
+| Editor | Also make, change and delete projects, content, rules and trackers, and add environments |
+| Owner | Also promote, restore an earlier version, delete environments, and manage keys, people and allowed sites |
+
+Saving content in Production makes it live at once, and an editor can do that. Promote is for moving what you tested, not a lock on Production.
+
+## Agents
+
+An agent signs in through your browser with OAuth and PKCE. It never sees your password. It gets your role in one workspace, works in Development only, and cannot publish or delete. See [how access works](/docs/mcp#how-access-works).
+
+## What Operon stores about your visitors
+
+For each event: its name, the element's `data-operon-id`, how it was triggered, the full address of the page, the details you set up, the time, and two random ids, one for the browser and one for the visit.
+
+The address includes everything after `?`. If your site puts an email address or a token there, it arrives with the event.
+
+The event record has no field for an IP address or a browser name. Events are kept until they are deleted. There is no automatic end date today.
+
+In the visitor's browser, the SDK uses `localStorage` and sets no cookies:
+
+| Name | What |
+| --- | --- |
+| `operon_anonymous_id` | A random id for this browser |
+| `operon_session` | A random id for this visit, renewed after 30 quiet minutes |
+| `operon_sdk_config` | The last list of trackers |
+
+Depending on where your visitors are, you may have to tell them or ask them first. The SDK does neither for you: call `init` after they agree.
+
+What you pass to `getContent` is used to choose a variant and is part of the request's address. Do not send names or email addresses.
+
+## Your account
+
+Passwords are stored as bcrypt hashes. A session is kept in cookies that end after 7 days without use.

@@ -36,3 +36,6 @@ jobs:
 
       - name: Test
         run: npm run test
+
+      - name: Build the site and check every public page
+        run: npm run test:site

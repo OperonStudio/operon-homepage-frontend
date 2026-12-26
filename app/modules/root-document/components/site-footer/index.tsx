@@ -10,7 +10,7 @@ import {
 import { NAV_LINKS } from "../site-header/data";
 import * as classes from "./style";
 
-/** Docs, pricing, status, privacy and terms join these when they have a page. */
+/** Pricing, status, privacy and terms join these when they have a page. */
 const FOOTER_LINKS = [...NAV_LINKS, { label: "Sign in", to: "/login" }];
 
 /** `closing` adds the last call to action, on the same band as the footer. */

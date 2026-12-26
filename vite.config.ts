@@ -8,6 +8,7 @@ import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig, loadEnv } from "vite";
 import viteCompression from "vite-plugin-compression";
+import { docsPlugin } from "./app/modules/docs/plugin.ts";
 
 const repoRoot = path.resolve("..");
 const appRoot = process.cwd();
@@ -132,10 +133,12 @@ const config = defineConfig(({ mode }) => {
     },
     plugins: [
       devtools(),
+      docsPlugin(),
       morphcss(),
       tanstackStart(),
       nitro({
         routeRules: {
+          "/signup": { redirect: { to: "/register", status: 308 } },
           // Nobody may put the page that lets an agent in inside their own.
           "/connect": {
             headers: { "Content-Security-Policy": "frame-ancestors 'none'" },
