@@ -3,7 +3,7 @@ import { css } from "@morph-css/kit";
 export const siteStyle = css({
   display: "flex",
   flexDirection: "column",
-  minHeight: "100vh",
+  minHeight: "var(--operon-viewport-height, 100vh)",
   // Clips the hero's rings and the closing mark without making a scroll container.
   overflowX: "clip",
   fontSize: "17px",
