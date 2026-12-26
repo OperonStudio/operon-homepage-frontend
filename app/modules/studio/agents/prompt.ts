@@ -96,7 +96,7 @@ ${connect}
 
 5. Build. Make what I agreed to with the Operon tools, in Development. Use what exists instead of making it twice. Prove each rule with simulate_visitor.
 
-6. Install. Call get_install_steps and add Operon to my site's code. Show one real piece of content from Operon on the page, with my current words as the fallback, and put one tracked element in place.
+6. Install. Call get_install_steps and add Operon to my site's code. The npm package is @operon-studio/sdk. Show one real piece of content from Operon on the page, with my current words as the fallback, and put one tracked element in place.
 
 7. Check. Open the site, or ask me to, and use the tracked element once. Call check_events until you see that event. If it does not arrive, find out why. Do not tell me it works before you have seen it.
 
