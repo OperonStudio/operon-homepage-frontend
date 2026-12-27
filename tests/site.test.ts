@@ -229,6 +229,28 @@ it.each(PRIVATE)("%s says noindex and is not blocked", async (path) => {
   expect(contentOf(document, "meta[name=robots]")).toBe("noindex");
 });
 
+// The whole site, not only the private pages: moving from a public page to
+// /login inside a frame loads no new document, so no new header is read.
+it.each([
+  "/",
+  "/docs",
+  "/login",
+  "/register",
+  "/studio",
+  "/studio/keys",
+  "/nothing",
+])("%s can be framed by our consoles only", async (path) => {
+  const { headers } = await fetch(base + path);
+  expect(headers.get("Content-Security-Policy")).toBe(
+    "frame-ancestors 'self' https://compose.operonstudio.tech https://analytics.operonstudio.tech",
+  );
+});
+
+it("lets nobody frame the page that lets an agent in", async () => {
+  const { headers } = await fetch(`${base}/connect`);
+  expect(headers.get("Content-Security-Policy")).toBe("frame-ancestors 'none'");
+});
+
 it.each([
   "/nothing",
   "/docs/nothing",

@@ -59,6 +59,17 @@ export default {
 
 In Analytics, open **Visual editor** and enter the address. While your page is in the frame it is being edited, so it sends no events.
 
+The editor remembers the last address for each project, in your browser. It also offers the sites your project lists, so you can start with one click.
+
+## If Operon is not running on the page
+
+The page stays visible, with a notice above it. Look at the page to see which it is:
+
+- **You see your page.** It loaded without the SDK. Check that `init` runs on that page and that no ad blocker stops it.
+- **The space is empty or shows an error.** Your site does not allow the frame, see [Allow the frame](#2-allow-the-frame).
+
+A browser does not tell the editor when a site refuses the frame, so it cannot decide this for you. If nothing answers at the address at all, the notice says that instead. **Try again** and **Reload** load the page again.
+
 ## A site on your own computer
 
 You can open `http://localhost:3000` in the editor. Chrome then asks whether `analytics.operonstudio.tech` may reach devices on your local network. Choose **Allow**, or the frame stays empty. If you refused before, change it in the site settings beside the address bar and reload.
