@@ -54,11 +54,17 @@ async function forward(request: Request) {
   const path = Object.keys(TARGETS).find((start) => pathname.startsWith(start));
   if (!path) return new Response("Not found", { status: 404 });
 
+  const headers = pick(request.headers, SENT);
+  // The country Vercel worked out, for page views. Leave these two lines out if
+  // you do not want it counted.
+  const country = request.headers.get("x-vercel-ip-country");
+  if (country) headers.set("x-operon-country", country);
+
   const answer = await fetch(
     TARGETS[path] + pathname.slice("/operon".length) + search,
     {
       method: request.method,
-      headers: pick(request.headers, SENT),
+      headers,
       body: request.method === "POST" ? await request.text() : undefined,
       cache: "no-store",
     },
@@ -126,11 +132,17 @@ async function forward(request: Request) {
   const path = Object.keys(TARGETS).find((start) => pathname.startsWith(start));
   if (!path) return new Response("Not found", { status: 404 });
 
+  const headers = pick(request.headers, SENT);
+  // The country Cloudflare worked out, for page views. Leave these two lines out if
+  // you do not want it counted.
+  const country = request.headers.get("cf-ipcountry");
+  if (country) headers.set("x-operon-country", country);
+
   const answer = await fetch(
     TARGETS[path] + pathname.slice("/operon".length) + search,
     {
       method: request.method,
-      headers: pick(request.headers, SENT),
+      headers,
       body: request.method === "POST" ? await request.text() : undefined,
     },
   );
@@ -155,6 +167,10 @@ export default { fetch: forward };
 ### Something else
 
 Forward `/operon/api/sdk/` to `https://analytics.operonstudio.tech/api/sdk/` and `/operon/api/content/` to `https://operon-compose-backend.onrender.com/api/content/`. Keep the method, the body, what comes after `?`, and the `Content-Type`, `Origin` and `x-Operon-key` headers. Leave out `Cookie` and `Authorization`.
+
+### The visitor's country
+
+Only for [page views](/docs/sdk#page-views). Through your own domain Operon sees your server and not the visitor, so it counts no country unless you name it. The Next.js example does so on Vercel, and the Worker on Cloudflare. Elsewhere, send two letters such as `ES` in the `x-Operon-country` header if your host knows them. With `vercel.json` alone there is no country.
 
 ## 3. Check it
 

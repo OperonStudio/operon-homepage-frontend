@@ -36,7 +36,9 @@ init({
 });
 ```
 
-The package needs a browser. If your pages are rendered on a server, see [Server rendering](/docs/sdk#server-rendering).
+To count page views too, add `pageViews: true`. It is off by default, see [Page views](/docs/sdk#page-views).
+
+The SDK works in the browser. If your pages are rendered on a server, see [Server rendering](/docs/sdk#server-rendering).
 
 ## 4. Show content from Operon
 

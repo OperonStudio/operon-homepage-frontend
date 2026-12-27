@@ -45,7 +45,7 @@ export const llms = () => `# Operon
 
 > ${PAGES[0]?.description}
 
-Compose holds content and the rules that choose who sees which version. Analytics counts what people do on a page. Agents connect over MCP at ${MCP_URL} and work in Development only.
+Compose holds content and the rules that choose who sees which version. Analytics counts page views, visitors and what people do on a page. Agents connect over MCP at ${MCP_URL} and work in Development only, where they can read the page view numbers with the tool get_page_views.
 
 ## Docs
 

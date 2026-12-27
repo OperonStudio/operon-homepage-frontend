@@ -21,6 +21,7 @@ An agent works in one workspace, and inside a project it only reaches Developmen
 | `list_rules` | The rules of one collection, in the order they are tried |
 | `list_trackers` | Which element sends which event, and how often each has arrived |
 | `check_events` | Whether a page has loaded the SDK, how many events arrived, and the latest five |
+| `get_page_views` | Visitors, visits and page views in Development for 7, 30 or 90 days, with the top pages, sources, campaigns, devices, browsers and countries |
 | `simulate_visitor` | What a visitor with given details would get, and which rule decided. Changes nothing |
 | `get_install_steps` | The code to add to the site, and whether the project has a Development key yet |
 
@@ -42,7 +43,7 @@ These need an editor or an owner.
 
 There is no tool for any of these, and the server refuses the requests behind them:
 
-- Change content, rules or trackers in Staging or Production
+- Change content, rules or trackers in Staging or Production, or read their events and page views
 - Publish, promote or restore an earlier version
 - Delete anything
 - Invite people or change roles

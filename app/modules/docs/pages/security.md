@@ -8,7 +8,7 @@ It is made to be public. Anyone can find it in your site's code, so it only does
 | --- | --- |
 | Read the content that is live in its environment | Change content, rules or trackers |
 | Read the list of active trackers | Read events |
-| Send events for those trackers | Sign in, or reach another project or environment |
+| Send events for those trackers, and page views | Sign in, or reach another project or environment |
 
 Do not put a secret in a collection. Whoever has the key can read every field, and can send any visitor details to see each variant.
 
@@ -44,13 +44,18 @@ An agent signs in through your browser with OAuth and PKCE. It never sees your p
 
 ## What Operon stores about your visitors
 
-For each event: its name, the element's `data-operon-id`, how it was triggered, the full address of the page, the details you set up, the time, and two random ids, one for the browser and one for the visit.
+For each event: its name, the element's `data-operon-id`, how it was triggered, the address of the page, the details you set up, the time, and two random ids, one for the browser and one for the visit.
 
-The address includes everything after `?`. If your site puts an email address or a token there, it arrives with the event.
+The address has no query string and no hash, apart from `utm_source`, `utm_medium` and `utm_campaign`. Operon removes them before it stores an event, and from version 1.3.0 on the SDK does not send them. The path is kept, so [hide parts of it](/docs/sdk#hide-parts-of-an-address) if it can name a person.
 
 The event record has no field for an IP address or a browser name.
 
-An owner chooses how long events are kept, under [Settings](/studio/settings) in Studio: 30 days to 2 years, or for good. New workspaces start with 13 months. Older events are deleted by themselves.
+If you turn on [page views](/docs/sdk#page-views), Operon keeps no list of them. It keeps two things:
+
+- **Totals for each day**: how many views, visits and visitors, and how often each page, source, campaign, device, browser and country came up. Up to 300 pages a day are told apart, and the rest are counted together.
+- **One record for each browser**: a hash of its random id, the day and time it was last here, and the start of the ids of its last visit and its last views, so nothing counts twice. It has no page, country, device or IP address in it, and is deleted 90 days after the last page view.
+
+An owner chooses how long events are kept, under [Settings](/studio/settings) in Studio: 30 days to 2 years, or for good. New workspaces start with 13 months. Older events and daily totals are deleted by themselves.
 
 In the visitor's browser, the SDK uses `localStorage` and sets no cookies:
 
@@ -61,6 +66,7 @@ In the visitor's browser, the SDK uses `localStorage` and sets no cookies:
 | `operon_sdk_config` | The last list of trackers |
 | `operon_content` | The last content, and the visitor details it was chosen by, for 7 days |
 | `operon_opt_out` | Only after `optOut()`: that this browser is not tracked |
+| `operon_debug` | Only if you set it: shows the SDK's messages in the console |
 
 Depending on where your visitors are, you may have to tell them or ask them first. The SDK does neither for you: call `init` after they agree. It does respect [Global Privacy Control](/docs/sdk#global-privacy-control), and gives you [`optOut`](/docs/sdk#optout-and-optin) for a switch on your site.
 
@@ -72,7 +78,7 @@ What you pass to `getContent` is used to choose a variant and is part of the req
 
 | Delete | What goes |
 | --- | --- |
-| An environment | What every project has in it: content, trackers, events and keys |
+| An environment | What every project has in it: content, trackers, events, page views and keys |
 | A project | The same, in every environment |
 | A workspace | Everything in it, for everyone |
 | Your account | You, your agents' access, and the workspaces nobody else is in |

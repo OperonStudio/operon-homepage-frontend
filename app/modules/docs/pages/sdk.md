@@ -1,4 +1,4 @@
-This page describes version 1.2.0 of [`@operon-studio/sdk`](https://www.npmjs.com/package/@operon-studio/sdk). It is open source under the MIT license, has no dependencies, and comes with its types.
+This page describes version 1.3.0 of [`@operon-studio/sdk`](https://www.npmjs.com/package/@operon-studio/sdk). It is open source under the MIT license, has no dependencies, and comes with its types.
 
 ## Install
 
@@ -9,7 +9,7 @@ npm install @operon-studio/sdk
 Without a build step, load the script. It puts the same functions on `window.operon`.
 
 ```html Script tag
-<script src="https://unpkg.com/@operon-studio/sdk@1.2.0/dist/operon.umd.cjs"></script>
+<script src="https://unpkg.com/@operon-studio/sdk@1.3.0/dist/operon.umd.cjs"></script>
 <script>
   window.operon.init({
     uniqueId: "data-operon-id",
@@ -21,7 +21,7 @@ Without a build step, load the script. It puts the same functions on `window.ope
 
 ## init
 
-Call it once, when your app starts in the browser. A second call is ignored, with a warning.
+Call it once, when your app starts in the browser. A second call is ignored until you call [`stop`](#stop).
 
 ```ts operon.ts
 import { init } from "@operon-studio/sdk";
@@ -41,9 +41,71 @@ init({
 | `baseUrl` | no | Where events go. Default `https://analytics.operonstudio.tech`. |
 | `contentUrl` | no | Where content is read. Default `https://operon-compose-backend.onrender.com`. |
 | `path` | no | A path on your own site that you forward to Operon, such as `"/operon"`. See [Use your own domain](/docs/own-domain). |
+| `pageViews` | no | Default off. `true` counts every page, see [Page views](#page-views). |
+| `mask` | no | Paths with something private in them, such as `["/customers/*"]`. See [Hide parts of an address](#hide-parts-of-an-address). |
 | `contentTimeoutMs` | no | How long `getContent` waits. Default `3000`. |
 | `respectPrivacyControl` | no | Default `true`: a browser that sends Global Privacy Control is not tracked. |
 | `editorOrigin` | no | The one console that may open this page in the visual editor. Default `https://analytics.operonstudio.tech`. |
+
+## Page views
+
+Off until you turn them on, so an upgrade from an earlier version changes nothing. This needs version 1.3.0.
+
+```ts operon.ts
+import { init } from "@operon-studio/sdk";
+
+init({
+  uniqueId: "data-operon-id",
+  apiKey: import.meta.env.VITE_OPERON_KEY,
+  pageViews: true,
+});
+```
+
+Every page counts once: on load, and each time your app changes the path without loading. A change of only the query string or the hash does not count, and a redirect counts as the page it ends on. The numbers are in Analytics under **Overview**.
+
+To leave pages out, name them. `*` stands for one part of a path and `**` for all the rest:
+
+```ts operon.ts
+import { init } from "@operon-studio/sdk";
+
+init({
+  uniqueId: "data-operon-id",
+  apiKey: import.meta.env.VITE_OPERON_KEY,
+  pageViews: { exclude: ["/admin/**", "/checkout"] },
+});
+```
+
+What is counted:
+
+| What | Where it comes from |
+| --- | --- |
+| Page | The path alone. What looks like an id, such as `1042` in `/orders/1042`, becomes `:id` |
+| Source | The name of the site they came from, or `utm_source` if the link has one. Only for somebody who comes from outside |
+| Campaign | `utm_source`, `utm_medium` and `utm_campaign` |
+| Device and browser | Computer, phone or tablet, and the browser's name without its version |
+| Country | Only if your visitors' browsers talk to Operon directly, or your [own domain](/docs/own-domain) passes it on. Operon does not store the IP address |
+| Visitor | One browser, by a random id in its storage. Not a person: a phone and a laptop are two |
+| Visit | Pages with less than half an hour between them |
+
+The ids are made on the first page once page views are on, and without them at the first tracked event. A browser that keeps nothing in storage still counts as a page view, but not as a visitor. Crawlers that say what they are, and browsers driven by a test, are not counted.
+
+Depending on where your visitors are, you may have to ask them first. Call `init` after they agree.
+
+### Hide parts of an address
+
+`mask` keeps a part of a path in the browser, for page views and for the address in an event:
+
+```ts operon.ts
+import { init } from "@operon-studio/sdk";
+
+init({
+  uniqueId: "data-operon-id",
+  apiKey: import.meta.env.VITE_OPERON_KEY,
+  mask: ["/customers/*", "/files/**"],
+});
+```
+
+`/customers/ann` is sent as `/customers/:id`. Use it for names and other words that do not look like an id.
 
 ## getContent
 
@@ -112,11 +174,11 @@ You can call them before `init`. Content goes on working. The choice is kept in 
 
 ### Global Privacy Control
 
-Some browsers tell every site that their user does not want to be tracked. Brave does so unless it is turned off. The SDK then sends no events and does not ask for the list of trackers, and says so in the console. `optIn()` does not change that. `respectPrivacyControl: false` does. Before you set it, check the law where your visitors are.
+Some browsers tell every site that their user does not want to be tracked. Brave does so unless it is turned off. The SDK then sends no events and no page views, and does not ask for the list of trackers. `optIn()` does not change that. `respectPrivacyControl: false` does. Before you set it, check the law where your visitors are.
 
 ## stop
 
-Stops tracking until the page is loaded again. What waits is still sent. `getContent` goes on working.
+Stops tracking on this page. What waits is still sent, and `getContent` goes on working. Call `init` to start again.
 
 ```ts consent.ts
 import { stop } from "@operon-studio/sdk";
@@ -135,12 +197,14 @@ stop();
 | `hover` | The pointer resting on it, for 1 second unless you set another time |
 | `visible` | Half of it on screen for 1 second, unless you set other values. Once for each element and page load |
 
-Elements that your app adds later work too, so a single-page app needs nothing extra. There are no page view events.
+Elements that your app adds later work too, so a single-page app needs nothing extra.
 
 ## What it sends, and when
 
 - Events wait in the page and go out every 3 seconds, at 25 waiting events, and when the page is hidden.
-- When Operon is unreachable or busy, up to 100 events are kept and tried again after 15 seconds.
+- When Operon is unreachable or busy, up to 100 events are kept and tried again, first after 15 seconds and then less often.
+- An address that never answered is left alone after three tries, and a refused key after one, until the page is loaded again.
+- One request can hold 100 events and 50 page views, and 256 KB. A project can send 1,200 requests a minute in one environment. Above that Operon answers `429`, and the SDK sends them later.
 - Each event has its own id, so one that arrives twice is counted once.
 - The list of trackers is read again every 30 seconds and when somebody returns to the tab.
 
@@ -181,27 +245,27 @@ Do not put names, email addresses or card details in it. These events do not kno
 
 ## Server rendering
 
-The package uses `window` as soon as it is imported, so importing it on a server fails with `window is not defined`. In a React app that renders on a server, import it in an effect:
+Importing the package on a server is safe from version 1.3.0 on, and nothing happens there: `init` does nothing and `getContent` rejects. Start it in the browser. In a React app that renders on a server, that is an effect:
 
 ```tsx operon-start.tsx
 import { useEffect } from "react";
+import { init, stop } from "@operon-studio/sdk";
 
 export function OperonStart() {
   useEffect(() => {
-    void import("@operon-studio/sdk").then(({ init }) =>
-      init({
-        uniqueId: "data-operon-id",
-        apiKey: process.env.NEXT_PUBLIC_OPERON_KEY,
-        project: "My shop",
-      }),
-    );
+    init({
+      uniqueId: "data-operon-id",
+      apiKey: process.env.NEXT_PUBLIC_OPERON_KEY,
+      project: "My shop",
+    });
+    return stop;
   }, []);
 
   return null;
 }
 ```
 
-React runs effects twice in development, so you may see `Already initialized` there. It does no harm.
+React runs effects twice in development. The page still counts once.
 
 To have the words in the page from the start, read them on the server with a plain request.
 
