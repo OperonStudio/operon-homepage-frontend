@@ -15,10 +15,11 @@ import * as classes from "./style";
 export const SiteFooter = ({ closing }: { closing: boolean }) => {
   const words = useWords();
   const last = words["homepage-closing"];
-  // Pricing, status, privacy and terms join these when they have a page.
+  // Pricing, status and terms join these when they have a page.
   const links = [
     ...NAV_LINKS,
     { label: words["homepage-buttons"].second, to: "/login", id: "sign-in" },
+    { label: "Privacy", to: "/privacy", id: "privacy" },
   ];
 
   return (

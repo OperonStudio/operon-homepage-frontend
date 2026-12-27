@@ -1,6 +1,7 @@
 import { useLocation } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { OPERON_KEY, OPERON_PROJECT } from "#/common/operon";
+import { hasOptedOut, renewOptOut, subscribeToOptOut } from "./opt-out";
 import { isMarketingPage } from "./pages";
 
 /**
@@ -11,7 +12,16 @@ import { isMarketingPage } from "./pages";
  */
 export const Tracking = () => {
   const { pathname } = useLocation();
-  const isAllowed = isMarketingPage(pathname);
+  const isOut = useSyncExternalStore(
+    subscribeToOptOut,
+    hasOptedOut,
+    () => true,
+  );
+  const isAllowed = isMarketingPage(pathname) && !isOut;
+
+  useEffect(() => {
+    if (hasOptedOut()) renewOptOut();
+  }, []);
 
   useEffect(() => {
     if (!OPERON_KEY || !isAllowed) return;

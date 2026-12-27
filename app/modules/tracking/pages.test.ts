@@ -8,6 +8,7 @@ it.each([
   "/agents",
   "/docs",
   "/docs/sdk",
+  "/privacy",
 ])("%s may load the SDK", (path) => expect(isMarketingPage(path)).toBe(true));
 
 it.each([

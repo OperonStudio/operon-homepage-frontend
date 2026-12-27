@@ -19,6 +19,7 @@ import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as DocsSlugRouteImport } from './routes/docs/$slug'
 import { Route as ForgotIndexRouteImport } from './routes/forgot/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
+import { Route as PrivacyIndexRouteImport } from './routes/privacy/index'
 import { Route as RegisterIndexRouteImport } from './routes/register/index'
 import { Route as ResetIndexRouteImport } from './routes/reset/index'
 import { Route as StudioIndexRouteImport } from './routes/studio/index'
@@ -79,6 +80,11 @@ const ForgotIndexRoute = ForgotIndexRouteImport.update({
 const LoginIndexRoute = LoginIndexRouteImport.update({
   id: '/login/',
   path: '/login/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyIndexRoute = PrivacyIndexRouteImport.update({
+  id: '/privacy/',
+  path: '/privacy/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterIndexRoute = RegisterIndexRouteImport.update({
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/docs/': typeof DocsIndexRoute
   '/forgot/': typeof ForgotIndexRoute
   '/login/': typeof LoginIndexRoute
+  '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
   '/reset/': typeof ResetIndexRoute
   '/studio/': typeof StudioIndexRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByTo {
   '/docs': typeof DocsIndexRoute
   '/forgot': typeof ForgotIndexRoute
   '/login': typeof LoginIndexRoute
+  '/privacy': typeof PrivacyIndexRoute
   '/register': typeof RegisterIndexRoute
   '/reset': typeof ResetIndexRoute
   '/studio': typeof StudioIndexRoute
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/docs/': typeof DocsIndexRoute
   '/forgot/': typeof ForgotIndexRoute
   '/login/': typeof LoginIndexRoute
+  '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
   '/reset/': typeof ResetIndexRoute
   '/studio/': typeof StudioIndexRoute
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
     | '/docs/'
     | '/forgot/'
     | '/login/'
+    | '/privacy/'
     | '/register/'
     | '/reset/'
     | '/studio/'
@@ -241,6 +251,7 @@ export interface FileRouteTypes {
     | '/docs'
     | '/forgot'
     | '/login'
+    | '/privacy'
     | '/register'
     | '/reset'
     | '/studio'
@@ -264,6 +275,7 @@ export interface FileRouteTypes {
     | '/docs/'
     | '/forgot/'
     | '/login/'
+    | '/privacy/'
     | '/register/'
     | '/reset/'
     | '/studio/'
@@ -288,6 +300,7 @@ export interface RootRouteChildren {
   DocsIndexRoute: typeof DocsIndexRoute
   ForgotIndexRoute: typeof ForgotIndexRoute
   LoginIndexRoute: typeof LoginIndexRoute
+  PrivacyIndexRoute: typeof PrivacyIndexRoute
   RegisterIndexRoute: typeof RegisterIndexRoute
   ResetIndexRoute: typeof ResetIndexRoute
 }
@@ -362,6 +375,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login/'
       preLoaderRoute: typeof LoginIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy/': {
+      id: '/privacy/'
+      path: '/privacy'
+      fullPath: '/privacy/'
+      preLoaderRoute: typeof PrivacyIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register/': {
@@ -483,6 +503,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocsIndexRoute: DocsIndexRoute,
   ForgotIndexRoute: ForgotIndexRoute,
   LoginIndexRoute: LoginIndexRoute,
+  PrivacyIndexRoute: PrivacyIndexRoute,
   RegisterIndexRoute: RegisterIndexRoute,
   ResetIndexRoute: ResetIndexRoute,
 }
