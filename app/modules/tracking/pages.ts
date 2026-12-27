@@ -1,4 +1,11 @@
-const MARKETING_PAGES = ["/", "/compose", "/analytics", "/agents", "/docs"];
+const MARKETING_PAGES = [
+  "/",
+  "/compose",
+  "/analytics",
+  "/agents",
+  "/docs",
+  "/privacy",
+];
 
 /**
  * Where the SDK may run: pages without a form. Never sign-in, sign-up, the

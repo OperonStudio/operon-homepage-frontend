@@ -54,6 +54,14 @@ export const PAGES: PublicPage[] = [
     updated: "2026-12-26",
     image: "/og.png",
   },
+  {
+    path: "/privacy",
+    title: "Privacy at Operon",
+    description:
+      "What Operon stores about you, for how long, and how to have it deleted.",
+    updated: "2026-12-27",
+    image: "/og.png",
+  },
   ...DOCS.map(({ slug, title, description, updated }) => ({
     path: docPath(slug),
     title: slug === "index" ? title : `${title} · Operon docs`,
