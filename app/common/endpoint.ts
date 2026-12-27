@@ -6,6 +6,7 @@ export const ENDPOINTS = {
     LOGOUT: "/api/auth/logout",
     FORGOT: "/api/auth/forgot",
     RESET: "/api/auth/reset",
+    RESET_ACCOUNT: "/api/auth/reset/account",
     PASSWORD: "/api/auth/password",
   },
 } as const;
