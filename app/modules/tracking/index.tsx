@@ -7,8 +7,7 @@ import { isMarketingPage } from "./pages";
  * Counts clicks on the links that carry `data-operon-id`. Which ones, and what
  * they are called, is set in Operon.
  *
- * The SDK cannot start again after `stop`. Somebody who opens sign-in and comes
- * back is not counted until the next full page load.
+ * Page views stay off: `pageViews` is not set.
  */
 export const Tracking = () => {
   const { pathname } = useLocation();
@@ -19,7 +18,7 @@ export const Tracking = () => {
 
     let hasLeft = false;
     let stop: (() => void) | undefined;
-    // The SDK reads `window` as it loads, so it cannot be a normal import.
+    // Loaded here, so that pages without it do not download it.
     import("@operon-studio/sdk").then(
       (sdk) => {
         if (hasLeft) return;
