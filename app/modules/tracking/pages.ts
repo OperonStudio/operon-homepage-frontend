@@ -15,3 +15,17 @@ export function isMarketingPage(pathname: string) {
   const page = pathname.replace(/\/+$/, "") || "/";
   return MARKETING_PAGES.includes(page) || page.startsWith("/docs/");
 }
+
+/**
+ * Said to the SDK as well, which hears of a new address before this site has
+ * stopped it.
+ */
+export const UNCOUNTED_PAGES = [
+  "/login",
+  "/register",
+  "/signup",
+  "/forgot",
+  "/reset",
+  "/connect/**",
+  "/studio/**",
+];

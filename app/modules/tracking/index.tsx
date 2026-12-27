@@ -2,10 +2,10 @@ import { useLocation } from "@tanstack/react-router";
 import { useEffect, useSyncExternalStore } from "react";
 import { OPERON_KEY, OPERON_PROJECT } from "#/common/operon";
 import { hasOptedOut, renewOptOut, subscribeToOptOut } from "./opt-out";
-import { isMarketingPage } from "./pages";
+import { isMarketingPage, UNCOUNTED_PAGES } from "./pages";
 
 /**
- * Counts clicks on the links that carry `data-operon-id`. Which ones, and what
+ * Counts page views, and clicks on the links that carry `data-operon-id`. Which ones, and what
  * they are called, is set in Operon.
  *
  * Page views stay off: `pageViews` is not set.
@@ -37,6 +37,7 @@ export const Tracking = () => {
           apiKey: OPERON_KEY,
           project: OPERON_PROJECT,
           path: "/operon",
+          pageViews: { exclude: UNCOUNTED_PAGES },
         });
         stop = sdk.stop;
       },
