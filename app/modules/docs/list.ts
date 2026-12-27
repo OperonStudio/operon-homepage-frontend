@@ -21,7 +21,7 @@ export const DOCS: DocEntry[] = [
     title: "Quickstart",
     description:
       "Put one piece of content and one tracked button from Operon on your site, by hand.",
-    updated: "2026-12-26",
+    updated: "2026-12-27",
   },
   {
     slug: "agent-quickstart",
@@ -35,13 +35,13 @@ export const DOCS: DocEntry[] = [
     title: "Concepts",
     description:
       "What Operon means by project, environment, collection, variant, rule, context, tracker and promote.",
-    updated: "2026-12-26",
+    updated: "2026-12-27",
   },
   {
     slug: "sdk",
     title: "SDK reference",
     description:
-      "Every function and option of @operon-studio/sdk 1.2.0, what it sends, how visitors opt out, and how to send events from your server.",
+      "Every function and option of @operon-studio/sdk 1.3.0, page views, what it sends, how visitors opt out, and how to send events from your server.",
     updated: "2026-12-27",
   },
   {
@@ -55,8 +55,8 @@ export const DOCS: DocEntry[] = [
     slug: "mcp",
     title: "MCP reference",
     description:
-      "The 16 tools of the Operon MCP server, what an agent can and cannot do, and how access works.",
-    updated: "2026-12-26",
+      "The 17 tools of the Operon MCP server, what an agent can and cannot do, and how access works.",
+    updated: "2026-12-27",
   },
   {
     slug: "visual-editor",

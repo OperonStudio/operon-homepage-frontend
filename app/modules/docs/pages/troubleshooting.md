@@ -1,4 +1,8 @@
-Open your browser's console first. The SDK writes one line starting with `[Operon]` for each kind of problem it sees.
+Open your browser's console first. The SDK writes one line starting with `[Operon]` for each kind of problem it sees. Your visitors do not see these lines: they show on `localhost` only, until you run this on your live site and reload.
+
+```js Browser console
+localStorage.operon_debug = "1";
+```
 
 ## No events arrive
 
@@ -13,6 +17,19 @@ Check these in order.
 6. **Your Content-Security-Policy.** If you send one, `connect-src` has to allow `https://analytics.operonstudio.tech`, and `https://operon-compose-backend.onrender.com` for content.
 7. **The visual editor.** A page inside a frame sends no events. Open it in its own tab.
 8. **Time.** Events are sent every three seconds, and a new tracker can take 30 seconds to reach an open page.
+
+## No page views
+
+1. **They are off by default.** `init` needs `pageViews: true`, and version 1.3.0 of the SDK or later.
+2. **The page is left out.** Look at `exclude`.
+3. **The browser.** One that sends Global Privacy Control is not counted, and neither is one that a test drives.
+4. **The environment.** The key decides it. Choose the same one in Analytics.
+
+Then go through the list above, because page views travel with the events.
+
+## 429: too many requests
+
+One project sent more than 1,200 requests in a minute in one environment. The SDK waits and sends again, so a short peak loses nothing. If it goes on, somebody may be using your key. Make a new one, move your site to it and revoke the old one.
 
 ## 401: missing or invalid API key
 
@@ -60,7 +77,7 @@ Open **Simulator** in Compose, enter what your site sends, and it shows which ru
 
 ## window is not defined
 
-The SDK was imported on a server. Load it in the browser only, see [Server rendering](/docs/sdk#server-rendering).
+Version 1.2.0 of the SDK and earlier could not be imported on a server. Update to 1.3.0, see [Server rendering](/docs/sdk#server-rendering).
 
 ## The first request is slow
 

@@ -50,6 +50,12 @@ A tracker counts on one of these: `click`, `form_submit`, `change`, `visible`, `
 
 One time that a tracker fired, with the address of the page and any details you chose.
 
+## Page view
+
+One time that somebody saw a page. It needs no tracker, and your site turns it on once, see [Page views](/docs/sdk#page-views). Operon counts them for each day and keeps no list of who saw what.
+
+A **visitor** is one browser, and a **visit** is what it looks at with less than half an hour between two pages. Somebody who comes back on three days is one visitor in the week and three visits.
+
 ## Promote
 
 Copies what you tested from one environment to another. You see what changes there first, and only an owner can do it. A connected agent cannot.
