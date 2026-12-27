@@ -45,8 +45,15 @@ export const MIN_PASSWORD = 8;
 export const forgotApi = async (data: { email: string }) =>
   await apiClient.post(ENDPOINTS.AUTH.FORGOT, data);
 
+/** Which account a link from the email is for. It does not use up the link. */
+export const resetAccountApi = async (data: { token: string }) =>
+  await apiClient.post<{ email: string }>(ENDPOINTS.AUTH.RESET_ACCOUNT, data);
+
 export const resetApi = async (data: { token: string; password: string }) =>
-  await apiClient.post(ENDPOINTS.AUTH.RESET, data);
+  await apiClient.post<{ message: string; email?: string }>(
+    ENDPOINTS.AUTH.RESET,
+    data,
+  );
 
 export const changePasswordApi = async (data: {
   current: string;
