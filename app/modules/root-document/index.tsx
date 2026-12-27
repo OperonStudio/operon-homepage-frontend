@@ -6,6 +6,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { isDev } from "#/lib";
 import TanStackQueryDevtools from "@/integrations/tanstack-query/devtools";
 import TanstackQueryProvider from "@/integrations/tanstack-query/root-provider";
+import { Tracking } from "../tracking";
 import { SiteFooter } from "./components/site-footer";
 import { SiteHeader } from "./components/site-header";
 import * as classes from "./style";
@@ -43,6 +44,7 @@ export const RootDocument = ({ children }: { children: React.ReactNode }) => {
           <AuthProvider>
             <TopProgressBar />
             <Toaster />
+            <Tracking />
             <RootLayout>{children}</RootLayout>
             {isDev && (
               <TanStackDevtools

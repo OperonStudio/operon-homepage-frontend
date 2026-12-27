@@ -103,6 +103,8 @@ const config = defineConfig(({ mode }) => {
     define: {
       // A build-time constant, so a change needs a redeploy, not a restart.
       "import.meta.env.VITE_OPERON_KEY": JSON.stringify(operonKey),
+      // Where the server reads the site's own words.
+      "import.meta.env.OPERON_CONTENT_ORIGIN": JSON.stringify(composeBackend),
     },
     resolve: {
       tsconfigPaths: true,
@@ -148,6 +150,19 @@ const config = defineConfig(({ mode }) => {
           },
           "/api/**": {
             proxy: `${homepageBackend}/api/**`,
+          },
+          // The SDK talks to Operon through our own address. No cookies go along.
+          "/operon/api/sdk/**": {
+            proxy: {
+              to: `${analyticsBackend}/api/sdk/**`,
+              filterHeaders: ["cookie"],
+            },
+          },
+          "/operon/api/content/**": {
+            proxy: {
+              to: `${composeBackend}/api/content/**`,
+              filterHeaders: ["cookie"],
+            },
           },
           // Studio searches what the products hold.
           "/compose/api/**": {

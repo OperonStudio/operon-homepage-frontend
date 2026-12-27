@@ -24,7 +24,11 @@ export const EventPicker = () => (
         watch the events arrive.
       </p>
       <div {...classes.linkStyle}>
-        <Link to="/analytics" {...merge(linkButtonStyle, linkButtonQuietStyle)}>
+        <Link
+          to="/analytics"
+          data-operon-id="analytics"
+          {...merge(linkButtonStyle, linkButtonQuietStyle)}
+        >
           Explore Analytics
         </Link>
       </div>

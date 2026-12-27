@@ -1,12 +1,11 @@
-import { Link } from "@tanstack/react-router";
 import { type Fact, FactList } from "../site/fact-list";
+import { StartLink } from "../site/start-link";
 import {
   captionStyle,
   inkBandStyle,
   inkHeadingStyle,
   inkPaddingStyle,
   inkTextStyle,
-  linkButtonStyle,
   merge,
   openingStyle,
   openingTextStyle,
@@ -37,9 +36,7 @@ export const AnalyticsPage = () => (
         Open your live page, pick a button, and it is an event. No tracking
         ticket, and no release to wait for.
       </p>
-      <Link to="/register" {...linkButtonStyle}>
-        Start for free
-      </Link>
+      <StartLink />
     </section>
 
     <section {...stageStyle}>

@@ -165,6 +165,27 @@ it("links only to pages and headings that exist", async () => {
   expect(broken).toEqual([]);
 });
 
+it("ships its words, and marks the links it counts", async () => {
+  const { document } = await read("/");
+  expect(document.querySelector("h1")?.textContent).toBeTruthy();
+  const text = document.body.textContent ?? "";
+  expect(text).toContain("teams and solo builders");
+  expect(text).toContain("small SDK or your coding agent");
+  expect(text).toContain("Example shop");
+  for (const [id, path] of [
+    ["start-for-free", "/register"],
+    ["sign-in", "/login"],
+    ["docs", "/docs"],
+    ["agents", "/agents"],
+    ["compose", "/compose"],
+    ["analytics", "/analytics"],
+  ]) {
+    const links = [...document.querySelectorAll(`[data-operon-id="${id}"]`)];
+    expect(links.length, id).toBeGreaterThan(0);
+    for (const link of links) expect(link.getAttribute("href")).toBe(path);
+  }
+});
+
 it("lists every public route in the sitemap, and each answers 200", async () => {
   const xml = await (await fetch(`${base}/sitemap.xml`)).text();
   const listed = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(

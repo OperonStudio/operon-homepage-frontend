@@ -1,5 +1,10 @@
 /// <reference types="vite/client" />
 
+interface ImportMetaEnv {
+  readonly VITE_OPERON_KEY?: string;
+  readonly OPERON_CONTENT_ORIGIN: string;
+}
+
 declare module "@morph-css/kit/css" {
   const content: string;
   export default content;

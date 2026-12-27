@@ -1,17 +1,17 @@
-import { Button, OperonMark } from "@operonstudio/ui";
-import { Link } from "@tanstack/react-router";
+import { Badge, Button, OperonMark } from "@operonstudio/ui";
 import { useId } from "react";
 import { ContentGlyph, PageGlyph, RuleGlyph } from "../../site/glyphs";
 import { Lamp } from "../../site/lamp";
+import { StartLink } from "../../site/start-link";
 import { Status } from "../../site/status";
 import {
-  linkButtonStyle,
   merge,
   siteButtonQuietStyle,
   siteButtonStyle,
   windowStyle,
   wrapStyle,
 } from "../../site/style";
+import { useWords } from "../../site-content";
 import { RINGS, SHOP } from "./data";
 import { STEP, useHeroDemo } from "./hook";
 import * as classes from "./style";
@@ -96,21 +96,26 @@ const Rings = () => {
 
 export const Hero = () => {
   const { step, isLive, request, play, promoteOrRestore } = useHeroDemo();
+  const words = useWords()["homepage-hero"];
   const shop = isLive ? SHOP.after : SHOP.before;
   const [lamps, desks, basket] = shop.nav;
 
   return (
     <>
       <section {...merge(wrapStyle, classes.openingStyle)}>
-        <h1 {...classes.titleStyle}>Change your product while it’s running.</h1>
-        <div {...classes.introStyle}>
-          <p {...classes.introTextStyle}>
-            Edit copy and who sees it without a release. Your agents can build
-            in Development. You promote what you like, and can always go back.
+        <div {...classes.leadStyle}>
+          <h1 {...classes.titleStyle}>{words.headline}</h1>
+          <p {...classes.audienceStyle}>
+            For teams and solo builders who want to change their live site
+            without a release.
           </p>
-          <Link to="/register" {...linkButtonStyle}>
-            Start for free
-          </Link>
+        </div>
+        <div {...classes.introStyle}>
+          <p {...classes.introTextStyle}>{words.intro}</p>
+          <StartLink />
+          <p {...classes.connectStyle}>
+            Connects with a small SDK or your coding agent.
+          </p>
         </div>
       </section>
 
@@ -118,7 +123,10 @@ export const Hero = () => {
         <Rings />
         <div {...merge(windowStyle, classes.shopStyle)}>
           <div {...classes.addressStyle}>
-            <span>halden.shop/arc-lamp</span>
+            <span {...classes.addressNameStyle}>
+              halden.shop/arc-lamp
+              <Badge color="neutral">Example shop</Badge>
+            </span>
             <span>Seen by a visitor in Spain</span>
           </div>
           <div {...classes.shopNavStyle}>

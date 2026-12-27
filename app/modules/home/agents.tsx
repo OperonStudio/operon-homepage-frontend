@@ -63,7 +63,11 @@ const TOOLS: Fact[] = [
 /** The home page opens this with a link to the rest. */
 export const Agents = () => (
   <AgentLimits>
-    <Link to="/agents" {...merge(linkButtonStyle, linkButtonOnInkStyle, more)}>
+    <Link
+      to="/agents"
+      data-operon-id="agents"
+      {...merge(linkButtonStyle, linkButtonOnInkStyle, more)}
+    >
       Connect an agent
     </Link>
   </AgentLimits>
