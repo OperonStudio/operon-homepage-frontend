@@ -13,16 +13,26 @@ export const openingStyle = css({
   "@media (max-width: 700px)": { paddingTop: "48px" },
 });
 
-export const titleStyle = css({
+export const leadStyle = css({
   flex: "999 1 620px",
   minWidth: 0,
+  "@media (max-width: 700px)": { flexBasis: "100%" },
+});
+
+export const titleStyle = css({
   margin: 0,
   fontSize: "clamp(48px, 6.5vw, 92px)",
   lineHeight: 0.95,
   letterSpacing: "-0.052em",
   fontWeight: 600,
   textWrap: "balance",
-  "@media (max-width: 700px)": { flexBasis: "100%" },
+});
+
+export const audienceStyle = css({
+  margin: "24px 0 0",
+  fontSize: "19px",
+  lineHeight: 1.5,
+  textWrap: "balance",
 });
 
 export const introStyle = css({
@@ -34,6 +44,13 @@ export const introStyle = css({
 export const introTextStyle = css({
   margin: "0 0 24px",
   fontSize: "19px",
+  lineHeight: 1.5,
+  color: "var(--operon-color-text-muted)",
+});
+
+export const connectStyle = css({
+  margin: "14px 0 0",
+  fontSize: "15px",
   lineHeight: 1.5,
   color: "var(--operon-color-text-muted)",
 });
@@ -88,15 +105,23 @@ export const shopStyle = css({
 
 export const addressStyle = css({
   display: "flex",
+  flexWrap: "wrap",
   alignItems: "center",
   justifyContent: "space-between",
-  gap: "10px",
+  gap: "4px 10px",
   minHeight: "42px",
-  padding: "0 16px",
+  boxSizing: "border-box",
+  padding: "8px 16px",
   backgroundColor: "var(--operon-color-surface-sunken)",
   borderBottom: "1px solid var(--operon-color-border)",
   fontSize: "13px",
   color: "var(--operon-color-text-muted)",
+});
+
+export const addressNameStyle = css({
+  display: "flex",
+  alignItems: "center",
+  gap: "10px",
 });
 
 export const shopNavStyle = css({

@@ -48,7 +48,11 @@ export const ComposePreview = () => (
             visitor to see their page and the rule behind it.
           </p>
         </div>
-        <Link to="/compose" {...merge(linkButtonStyle, linkButtonQuietStyle)}>
+        <Link
+          to="/compose"
+          data-operon-id="compose"
+          {...merge(linkButtonStyle, linkButtonQuietStyle)}
+        >
           Explore Compose
         </Link>
       </div>

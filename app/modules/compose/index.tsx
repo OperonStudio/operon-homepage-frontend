@@ -1,14 +1,13 @@
 import { ChevronRight } from "@operonstudio/icons";
-import { Link } from "@tanstack/react-router";
 import { Fragment } from "react";
 import { drawnButtonStyle } from "../site/console-frame/style";
 import { ProductEditor } from "../site/product-editor";
+import { StartLink } from "../site/start-link";
 import { Status } from "../site/status";
 import {
   captionStyle,
   floatingCardStyle,
   headingStyle,
-  linkButtonStyle,
   merge,
   openingStyle,
   openingTextStyle,
@@ -79,9 +78,7 @@ export const ComposePage = () => (
         Compose is a content store with the targeting built in. Write the
         versions, say who gets which, and change either without a deploy.
       </p>
-      <Link to="/register" {...linkButtonStyle}>
-        Start for free
-      </Link>
+      <StartLink />
     </section>
 
     <section {...stageStyle}>

@@ -1,4 +1,5 @@
 import { RootDocument } from "#/modules/root-document";
+import { loadWords } from "#/modules/site-content";
 import "@morph-css/kit/css";
 import operonMorphCss from "@operonstudio/ui/dist/morphcss.css?url";
 import operonCss from "@operonstudio/ui/dist/style.css?url";
@@ -11,6 +12,9 @@ interface MyRouterContext {
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
+  loader: () => loadWords(),
+  // The words came with the page, and stay the same until the next one.
+  staleTime: Number.POSITIVE_INFINITY,
   head: () => ({
     meta: [
       { charSet: "utf-8" },

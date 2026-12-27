@@ -2,6 +2,7 @@ import { CopyBlock } from "@operonstudio/ui";
 import { Link } from "@tanstack/react-router";
 import { MCP_URL } from "#/common/site";
 import { AgentLimits } from "../home/agents";
+import { StartLink } from "../site/start-link";
 import {
   headingStyle,
   linkButtonQuietStyle,
@@ -57,11 +58,10 @@ export const AgentsPage = () => (
         plan, builds in Development, and leaves publishing to you.
       </p>
       <div {...classes.actionsStyle}>
-        <Link to="/register" {...linkButtonStyle}>
-          Start for free
-        </Link>
+        <StartLink />
         <Link
           to="/docs/$slug"
+          data-operon-id="docs"
           params={{ slug: "agent-quickstart" }}
           {...merge(linkButtonStyle, linkButtonQuietStyle)}
         >

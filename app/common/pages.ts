@@ -20,7 +20,7 @@ export const PAGES: PublicPage[] = [
     title: "Operon: change your product while it’s running",
     description:
       "Edit copy and who sees it, count what people do, and go back to any version without a release.",
-    updated: "2026-12-26",
+    updated: "2026-12-27",
     image: "/og.png",
   },
   {
