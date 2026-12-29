@@ -8,6 +8,7 @@ import {
   DataTable,
   EmptyState,
   ErrorState,
+  errorText,
   formatDateTime,
   LoadingRows,
   PromptModal,
@@ -20,6 +21,7 @@ import {
   deleteEnvironmentMutation,
   type Environment,
   platformKeys,
+  renameEnvironmentMutation,
 } from "../api";
 import { Page } from "../page";
 import { useCan, useCreateEnvironment, useScope } from "../scope";
@@ -31,7 +33,20 @@ export const StudioEnvironments = () => {
   const queryClient = useQueryClient();
   const create = useCreateEnvironment();
   const [isNaming, setIsNaming] = useState(false);
+  const [editing, setEditing] = useState<Environment | null>(null);
   const [deleting, setDeleting] = useState<Environment | null>(null);
+
+  const rename = useMutation({
+    ...renameEnvironmentMutation(workspaceId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: platformKeys.environments(workspaceId),
+      });
+      toast.success("Environment saved");
+    },
+    onError: (err) =>
+      toast.error(errorText(err, "The environment was not saved. Try again.")),
+  });
 
   const remove = useMutation({
     ...deleteEnvironmentMutation(workspaceId),
@@ -127,17 +142,30 @@ export const StudioEnvironments = () => {
               key: "actions",
               header: "",
               align: "right",
-              cell: (environment) =>
-                can("owner") && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-label={`Delete ${environment.name}`}
-                    onClick={() => setDeleting(environment)}
-                  >
-                    Delete
-                  </Button>
-                ),
+              cell: (environment) => (
+                <>
+                  {can("editor") && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Edit ${environment.name}`}
+                      onClick={() => setEditing(environment)}
+                    >
+                      Edit
+                    </Button>
+                  )}
+                  {can("owner") && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Delete ${environment.name}`}
+                      onClick={() => setDeleting(environment)}
+                    >
+                      Delete
+                    </Button>
+                  )}
+                </>
+              ),
             },
           ]}
         />
@@ -149,6 +177,16 @@ export const StudioEnvironments = () => {
         title="Name the environment"
         placeholder="Staging"
         submitText="Create environment"
+      />
+      <PromptModal
+        isOpen={editing !== null}
+        onClose={() => setEditing(null)}
+        onSubmit={(name) =>
+          editing && rename.mutate({ id: editing.id, name: name.trim() })
+        }
+        title="Edit environment"
+        initialValue={editing?.name}
+        placeholder="Staging"
       />
       <ConfirmModal
         isOpen={deleting !== null}

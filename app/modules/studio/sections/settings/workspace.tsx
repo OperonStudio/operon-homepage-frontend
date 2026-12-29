@@ -1,8 +1,10 @@
 import {
   Button,
   ConfirmModal,
+  CopyValue,
   errorText,
   Panel,
+  PanelRow,
   Select,
   toast,
 } from "@operonstudio/ui";
@@ -33,6 +35,13 @@ export const WorkspaceSettings = () => {
   if (!workspace) return null;
   return (
     <>
+      <Panel title="Workspace">
+        <PanelRow label="Name" value={workspace.name} />
+        <PanelRow
+          label="Workspace ID"
+          value={<CopyValue value={workspace.id} label="workspace ID" />}
+        />
+      </Panel>
       <EventPeriod key={workspace.id} workspace={workspace} canEdit={isOwner} />
       {isOwner && <DeleteWorkspace workspace={workspace} />}
     </>

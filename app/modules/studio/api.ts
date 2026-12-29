@@ -40,6 +40,9 @@ export const PlatformEndpoints = {
     `${P}/workspaces/${workspaceId}/invitations`,
   INVITATION: (workspaceId: string, invitationId: string) =>
     `${P}/workspaces/${workspaceId}/invitations/${invitationId}`,
+  INVITATION_INFO: (token: string) =>
+    `${P}/invitations/info?token=${encodeURIComponent(token)}`,
+  INVITATION_ACCEPT: `${P}/invitations/accept`,
   // The products' own records, for the chat on the overview.
   COLLECTIONS: ({ workspaceId, environmentId, projectId }: ProjectScope) =>
     `/compose/api/workspaces/${workspaceId}/environments/${environmentId}/projects/${projectId}/collections`,
@@ -64,6 +67,7 @@ export const platformKeys = {
     ["platform", workspaceId, "api-keys", environmentId] as const,
   invitations: (workspaceId: string) =>
     ["platform", workspaceId, "invitations"] as const,
+  invitation: (token: string) => ["platform", "invitation", token] as const,
   collections: (scope: ProjectScope): unknown[] => [
     "compose",
     "collections",
@@ -129,6 +133,15 @@ export interface Invitation {
   status?: string;
   createdAt: string;
   expiresAt?: string;
+}
+
+/** What the holder of an invitation link may know before joining. */
+export interface InvitationInfo {
+  email: string;
+  role: string;
+  workspaceId: string;
+  status: "pending" | "accepted" | "expired" | "revoked";
+  expired: boolean;
 }
 
 export interface ApiKey {
@@ -218,6 +231,17 @@ export const invitationsQuery = (workspaceId: string) =>
     select: (invitations) =>
       invitations.filter(({ status }) => !status || status === "pending"),
     enabled: Boolean(workspaceId),
+  });
+
+export const invitationQuery = (token: string) =>
+  queryOptions({
+    queryKey: platformKeys.invitation(token),
+    queryFn: async () =>
+      await apiClient.get<InvitationInfo>(
+        PlatformEndpoints.INVITATION_INFO(token),
+      ),
+    enabled: Boolean(token),
+    retry: false,
   });
 
 export const collectionsQuery = (scope: ProjectScope) =>
@@ -322,6 +346,15 @@ export const createEnvironmentMutation = (workspaceId: string) =>
   mutationOptions({
     mutationFn: async (name: string) =>
       await createEnvironment(workspaceId, name),
+  });
+
+export const renameEnvironmentMutation = (workspaceId: string) =>
+  mutationOptions({
+    mutationFn: async ({ id, name }: Environment) =>
+      await apiClient.patch<Environment>(
+        PlatformEndpoints.ENVIRONMENT(workspaceId, id),
+        { name },
+      ),
   });
 
 export const deleteEnvironment = async (
@@ -433,6 +466,14 @@ export const inviteMemberMutation = (workspaceId: string) =>
     mutationFn: async (input: Parameters<typeof inviteMember>[1]) =>
       await inviteMember(workspaceId, input),
   });
+
+export const acceptInvitationMutation = mutationOptions({
+  mutationFn: async (token: string) =>
+    await apiClient.post<{ status?: string }>(
+      PlatformEndpoints.INVITATION_ACCEPT,
+      { token },
+    ),
+});
 
 export const revokeInvitationMutation = (workspaceId: string) =>
   mutationOptions({

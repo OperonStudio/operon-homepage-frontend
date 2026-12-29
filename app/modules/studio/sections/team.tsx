@@ -29,6 +29,7 @@ import { Page } from "../page";
 import { ROLES } from "../roles";
 import { useCan, useScope } from "../scope";
 import * as classes from "../style";
+import { InvitationAnswer } from "./invitation";
 
 const roleName = (role: string) => role[0]?.toUpperCase() + role.slice(1);
 
@@ -58,6 +59,7 @@ export const StudioTeam = () => {
     <Page
       title="Team"
       intro="People here can open every project in this workspace."
+      always={<InvitationAnswer />}
       actions={
         isOwner && (
           <Button
